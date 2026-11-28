@@ -296,6 +296,8 @@ public class MainPanel : CanvasPanel
             DebugMod.extraNailDamage = value - (nailUpgrades * 4 + 5);
             PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
         }
+        AppendIncrementTile("HK_UPGRADES_NOTCHES", () => PlayerData.instance.charmSlots,
+            value => PlayerData.instance.SetInt(nameof(PlayerData.charmSlots), value), "Charm_Notch", min: 3, max: 11);
 
         AppendSectionHeader("CATEGORY_MASKSANDSPOOLS");
         AppendTileRow(2);
@@ -368,6 +370,46 @@ public class MainPanel : CanvasPanel
             button.Size = controlRow.Size;
             button.Text.Text = Localization.Get("ITEMS_ADD");
             button.OnClicked += BindableFunctions.Lifeblood;
+        }
+
+        AppendSectionHeader("HK_CATEGORY_CHARMS");
+        AppendRow(1);
+        AppendBasicControl("HK_CHARMS_GIVEALLCHARMS", BindableFunctions.GiveAllCharms);
+
+        // Inventory grid order, from InvCharmBackboard.charmNum
+        int[] charmOrder = [
+            2, 1, 4, 20, 19, 21, 31, 37, 3, 35,
+            23, 24, 25, 33, 14, 15, 32, 18, 13, 6,
+            12, 5, 11, 10, 22, 7, 34, 8, 9, 27,
+            29, 17, 16, 28, 26, 39, 30, 38, 40, 36,
+        ];
+        foreach (int charm in charmOrder)
+        {
+            // Indexed by BindableFunctions.GetCharmState
+            string[] stateImages = charm switch
+            {
+                23 or 24 or 25 => [$"Charm_{charm}", $"Charm_{charm}_Broken", $"Charm_{charm}_Unbreakable"],
+                36 => ["Charm_36", "Charm_36_1", "Charm_36_2", "Charm_36_3", "Charm_36_4"],
+                40 => ["Charm_40", "Charm_40_2", "Charm_40_3", "Charm_40_4", "Charm_40_5"],
+                _ => [$"Charm_{charm}"],
+            };
+
+            if (stateImages.Length == 1)
+            {
+                AppendLabeledTile($"HK_CHARMS_{charm}", () => PlayerData.instance.GetBool($"gotCharm_{charm}"),
+                    () => BindableFunctions.ToggleCharm(charm), image: $"Charm_{charm}", includeLabel: false, defaultRowWidth: 10);
+            }
+            else
+            {
+                CanvasPanel tile = null;
+                tile = AppendLabeledTile($"HK_CHARMS_{charm}",
+                    () =>
+                    {
+                        tile.Get<CanvasImage>("Icon").SetImage(UICommon.images[stateImages[BindableFunctions.GetCharmState(charm)]]);
+                        return PlayerData.instance.GetBool($"gotCharm_{charm}");
+                    },
+                    () => BindableFunctions.CycleCharm(charm, stateImages.Length), image: $"Charm_{charm}", includeLabel: false, defaultRowWidth: 10);
+            }
         }
 
         AddTab("MAINPANEL_TAB_KEYBINDS");
