@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using TeamCherry.Localization;
 
 namespace DebugMod.Helpers;
 
@@ -10,7 +9,6 @@ internal static class Localization
 {
     private static readonly List<string> sheets = [$"Mods.{DebugMod.Id}"];
     private static Dictionary<string, string> fallbackSheet;
-    private static bool warnedEntryMissing;
 
     internal static Dictionary<string, string> FallbackSheet
     {
@@ -27,8 +25,8 @@ internal static class Localization
 
     private static void LoadFallbackSheet()
     {
-        // When loaded with `ScriptEngine`, Info.Location is only available after Awake and `Assembly.Location` is empty
-        string location = DebugMod.instance.Info.Location;
+        // Assemblies hot reloaded by the Modding API have no location
+        string location = typeof(DebugMod).Assembly.Location;
         if (string.IsNullOrEmpty(location))
         {
             return;
@@ -54,19 +52,7 @@ internal static class Localization
 
     internal static string Get(string key)
     {
-        foreach (string sheetName in sheets)
-        {
-            // Silent reimplementation of Language.Get to avoid I18N warning us of extensions missing keys
-            if (Language._currentEntrySheets == null || !Language._currentEntrySheets.ContainsKey(sheetName)) continue;
-            if (!Language._currentEntrySheets.TryGetValue(sheetName, out Dictionary<string, string> sheet)) continue;
-            if (sheet.TryGetValue(key, out string result)) return result;
-        }
-
-        if (!warnedEntryMissing)
-        {
-            DebugMod.LogWarn("Entry not found in language sheet (is Silksong.I18N installed?)");
-            warnedEntryMissing = true;
-        }
+        // TODO(port): backport I18N for HK, until then only the english fallback sheet is used
 
         if (FallbackSheet.TryGetValue(key, out string value))
         {

@@ -71,7 +71,7 @@ public class InfoPanel : CanvasPanel
 
         y += sectionBreak;
 
-        AppendInfo("INFOPANEL_NEEDLEBASE", () => $"{PlayerData.instance.nailDamage} (n{PlayerData.instance.nailUpgrades})");
+        AppendInfo("INFOPANEL_NEEDLEBASE", () => $"{PlayerData.instance.nailDamage + DebugMod.extraNailDamage} (n{PlayerData.instance.nailSmithUpgrades})");
         AppendInfo("INFOPANEL_LASTDAMAGEAMOUNT", () => DebugMod.lastHit != null ?
             $"{DebugMod.lastDamage} ({DebugMod.lastHit?.DamageDealt} x {DebugMod.lastHit?.Multiplier})" : Localization.Get("INFOPANEL_NONE"));
         AppendInfo("INFOPANEL_LASTDAMAGETYPE", () => DebugMod.lastHit?.AttackType.ToString() ?? Localization.Get("INFOPANEL_NONE"));
@@ -79,7 +79,7 @@ public class InfoPanel : CanvasPanel
         y += sectionBreak;
 
         AppendInfo("INFOPANEL_HEALTH", () => $"{PlayerData.instance.health} / {PlayerData.instance.maxHealth}");
-        AppendInfo("INFOPANEL_SILK", () => $"{PlayerData.instance.silk} / {PlayerData.instance.CurrentSilkMaxBasic}");
+        AppendInfo("INFOPANEL_SILK", () => $"{PlayerData.instance.MPCharge} / {PlayerData.instance.maxMP}");
         AppendInfo("INFOPANEL_COMPLETION", () => $"{PlayerData.instance.completionPercentage}%");
 
         if (DebugMod.settings.ExpandedInfoPanel)
@@ -88,7 +88,7 @@ public class InfoPanel : CanvasPanel
 
             AppendInfo("INFOPANEL_SCENENAME", DebugMod.GetSceneName);
             AppendInfo("INFOPANEL_TRANSITIONSTATE", GetTransitionStates);
-            AppendInfo("INFOPANEL_GAMESTATE", () => GameManager.instance.GameState);
+            AppendInfo("INFOPANEL_GAMESTATE", () => GameManager.instance.gameState);
             AppendInfo("INFOPANEL_UISTATE", () => HeroController.instance.ui.uiState);
             AppendInfo("INFOPANEL_TRANSITIONING", () => HeroController.instance.cState.transitioning);
             AppendInfo("INFOPANEL_ISGAMEPLAY", () => HeroController.instance.isGameplayScene);
@@ -132,9 +132,9 @@ public class InfoPanel : CanvasPanel
         {
             AppendInfo("INFOPANEL_ACCEPTINPUT", () => HeroController.instance.acceptingInput);
             AppendInfo("INFOPANEL_CONTROLRELINQUISHED", () => HeroController.instance.controlReqlinquished);
-            AppendInfo("INFOPANEL_HEROPAUSED", () => HeroController.instance.IsPaused());
+            AppendInfo("INFOPANEL_HEROPAUSED", () => GameManager.instance.isPaused);
             AppendInfo("INFOPANEL_ATBENCH", () => PlayerData.instance.atBench);
-            AppendInfo("INFOPANEL_INVULNERABLE", () => HeroController.instance.cState.Invulnerable);
+            AppendInfo("INFOPANEL_INVULNERABLE", () => HeroController.instance.cState.invulnerable);
             AppendInfo("INFOPANEL_INVINCIBLE", () => PlayerData.instance.isInvincible);
 
             y += sectionBreak;
@@ -312,20 +312,21 @@ public class InfoPanel : CanvasPanel
     private static string GetInputs()
     {
         // NB: somewhat random spacing to try and work around lack of monospace font availability
-        string l = DebugMod.IH.inputActions.Left.State ? "<" : "  ";            // left
-        string u = DebugMod.IH.inputActions.Up.State ? "⋀" : "  ";              // up
-        string d = DebugMod.IH.inputActions.Down.State ? "⋁" : "  ";            // down
-        string r = DebugMod.IH.inputActions.Right.State ? ">" : "  ";           // right
-        string j = DebugMod.IH.inputActions.Jump.State ? "j" : " ";             // jump
-        string s = DebugMod.IH.inputActions.Dash.State ? "s" : "  ";            // sprint
-        string a = DebugMod.IH.inputActions.Attack.State ? "a" : "  ";          // attack
-        string h = DebugMod.IH.inputActions.SuperDash.State ? "h" : "   ";      // harpoon
-        string n = DebugMod.IH.inputActions.DreamNail.State ? "n" : "   ";      // needolin
-        string c = DebugMod.IH.inputActions.QuickCast.State ? "c" : "  ";       // cast
-        string b = DebugMod.IH.inputActions.Cast.State ? "b" : "  ";            // bind
-        string m = DebugMod.IH.inputActions.QuickMap.State ? "m" : "   ";       // map
-        string i = DebugMod.IH.inputActions.OpenInventory.State ? "i" : "  ";   // inventory
-        string p = DebugMod.IH.inputActions.Pause.State ? "p" : "  ";           // pause
+        // TODO(port): pick proper characters
+        string l = DebugMod.IH.inputActions.left.State ? "<" : "  ";            // left
+        string u = DebugMod.IH.inputActions.up.State ? "⋀" : "  ";              // up
+        string d = DebugMod.IH.inputActions.down.State ? "⋁" : "  ";            // down
+        string r = DebugMod.IH.inputActions.right.State ? ">" : "  ";           // right
+        string j = DebugMod.IH.inputActions.jump.State ? "j" : " ";             // jump
+        string s = DebugMod.IH.inputActions.dash.State ? "s" : "  ";            // dash
+        string a = DebugMod.IH.inputActions.attack.State ? "a" : "  ";          // attack
+        string h = DebugMod.IH.inputActions.superDash.State ? "h" : "   ";      // crystal dash
+        string n = DebugMod.IH.inputActions.dreamNail.State ? "n" : "   ";      // dream nail
+        string c = DebugMod.IH.inputActions.quickCast.State ? "c" : "  ";       // quick cast
+        string b = DebugMod.IH.inputActions.cast.State ? "b" : "  ";            // focus
+        string m = DebugMod.IH.inputActions.quickMap.State ? "m" : "   ";       // map
+        string i = DebugMod.IH.inputActions.openInventory.State ? "i" : "  ";   // inventory
+        string p = DebugMod.IH.inputActions.pause.State ? "p" : "  ";           // pause
 
 
         return $"{l}{u}{d}{r} {j}{s}{a}{h} {n}{c}{b} {m}{i}{p}";

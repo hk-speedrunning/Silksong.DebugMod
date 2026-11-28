@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.SceneManagement;
+using USceneManager = UnityEngine.SceneManagement.SceneManager;
 using Object = UnityEngine.Object;
 
 namespace DebugMod.Hitbox;
@@ -13,8 +14,8 @@ public class HitboxViewer
     {
         State = DebugMod.settings.ShowHitBoxes;
         Unload();
-        SceneManager.sceneLoaded += AddSceneHitboxes;
-        SceneManager.activeSceneChanged += CreateHitboxRender;
+        USceneManager.sceneLoaded += AddSceneHitboxes;
+        USceneManager.activeSceneChanged += CreateHitboxRender;
 
         CreateHitboxRender();
     }
@@ -22,8 +23,8 @@ public class HitboxViewer
     public void Unload()
     {
         State = DebugMod.settings.ShowHitBoxes;
-        SceneManager.sceneLoaded -= AddSceneHitboxes;
-        SceneManager.activeSceneChanged -= CreateHitboxRender;
+        USceneManager.sceneLoaded -= AddSceneHitboxes;
+        USceneManager.activeSceneChanged -= CreateHitboxRender;
 
         DestroyHitboxRender();
     }

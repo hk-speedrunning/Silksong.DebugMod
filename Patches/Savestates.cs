@@ -93,13 +93,7 @@ public static partial class BasePatches
         {
             string activeScene = SceneWatcher.LoadedSceneInfo.activeInfo.activeSceneWhenLoaded;
 
-            if (activeScene != __instance.sceneName)
-            {
-                __instance.lastSceneName = __instance.sceneName;
-            }
             __instance.sceneName = activeScene;
-            __instance.rawSceneName = activeScene;
-            __instance.sceneNameHash = activeScene.GetHashCode();
 
             return false;
         }

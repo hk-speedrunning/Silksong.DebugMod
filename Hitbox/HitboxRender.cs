@@ -93,7 +93,7 @@ public class HitboxRender : MonoBehaviour
         else if (go.layer == (int)PhysLayers.TERRAIN)
         {
             NonSlider nonSlider = go.GetComponent<NonSlider>();
-            if (nonSlider && nonSlider.IsActive) return HitboxType.NonSliderTerrain;
+            if (nonSlider) return HitboxType.NonSliderTerrain;
             else return HitboxType.Terrain;
         }
         else if (go == HeroController.instance?.gameObject && !collider2D.isTrigger)
@@ -158,7 +158,7 @@ public class HitboxRender : MonoBehaviour
             {
                 GameObject go = key.gameObject;
                 NonSlider nonSlider = go.GetComponent<NonSlider>();
-                if (nonSlider && nonSlider.IsActive)
+                if (nonSlider)
                 {
                     colliders[key] = HitboxType.NonSliderTerrain;
                 }

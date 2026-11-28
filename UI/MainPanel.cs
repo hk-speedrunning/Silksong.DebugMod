@@ -172,9 +172,9 @@ public class MainPanel : CanvasPanel
 
         static bool HUDToggled()
         {
-            PlayMakerFSM hud = GameCameras.instance.hudCanvasSlideOut;
+            GameObject hud = GameCameras.instance.hudCanvas;
             if (!hud) return false;
-            return !hud.gameObject.activeInHierarchy;
+            return !hud.activeInHierarchy;
         }
 
         AppendToggleControl("VISUAL_TOGGLEVIGNETTE", () => VisualMaskHelper.vignetteDisabled,
@@ -258,14 +258,16 @@ public class MainPanel : CanvasPanel
 
         AppendSectionHeader("CATEGORY_UPGRADES");
         AppendTileRow(2);
-        AppendIncrementTile("UPGRADES_NEEDLEDAMAGE", () => PlayerData.instance.nailDamage, SetNailDamage, "Inv_Needle",
+        AppendIncrementTile("UPGRADES_NEEDLEDAMAGE", () => PlayerData.instance.nailDamage + DebugMod.extraNailDamage, SetNailDamage, "Inv_Needle",
             customAdd: BindableFunctions.IncreaseNeedleDamage, customRemove: BindableFunctions.DecreaseNeedleDamage);
 
         static void SetNailDamage(int value)
         {
             int nailUpgrades = Math.Clamp((value - 5) / 4, 0, 4);
-            PlayerData.instance.nailUpgrades = nailUpgrades;
+            PlayerData.instance.SetInt(nameof(PlayerData.nailSmithUpgrades), nailUpgrades);
+            PlayerData.instance.SetInt(nameof(PlayerData.nailDamage), 5 + nailUpgrades * 4);
             DebugMod.extraNailDamage = value - (nailUpgrades * 4 + 5);
+            PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
         }
 
         AppendSectionHeader("CATEGORY_MASKSANDSPOOLS");
@@ -276,8 +278,8 @@ public class MainPanel : CanvasPanel
         static void SetMaxHealth(int value)
         {
             bool increase = value > PlayerData.instance.maxHealth;
-            PlayerData.instance.maxHealth = value;
-            PlayerData.instance.maxHealthBase = value;
+            PlayerData.instance.SetInt(nameof(PlayerData.maxHealth), value);
+            PlayerData.instance.SetInt(nameof(PlayerData.maxHealthBase), value);
             if (increase)
             {
                 HeroController.instance.MaxHealth();
@@ -290,22 +292,22 @@ public class MainPanel : CanvasPanel
             HudHelper.RefreshMasks();
         }
 
-        AppendIncrementTile("MASKSANDSPOOLS_SPOOLS", () => PlayerData.instance.silkMax, SetMaxSilk, image: "Inv_Spool",
-            min: 9, max: 18);
+        AppendIncrementTile("MASKSANDSPOOLS_SPOOLS", () => PlayerData.instance.MPReserveMax / 33, SetMaxSilk, image: "Inv_Spool",
+            max: 3);
 
         static void SetMaxSilk(int value)
         {
-            PlayerData.instance.silkMax = value;
-            PlayerData.instance.silk = Math.Min(PlayerData.instance.silk, PlayerData.instance.silkMax);
+            PlayerData.instance.SetInt(nameof(PlayerData.MPReserveMax), value * 33);
+            PlayerData.instance.MPReserve = Math.Min(PlayerData.instance.MPReserve, PlayerData.instance.MPReserveMax);
             HudHelper.RefreshSpool();
         }
 
         AppendTileRow(2);
         AppendIncrementTile("MASKSANDSPOOLS_MASKSHARDS", () => PlayerData.instance.heartPieces,
-            value => PlayerData.instance.heartPieces = value, "Inv_MaskShard", max: 3,
+            value => PlayerData.instance.SetInt(nameof(PlayerData.heartPieces), value), "Inv_MaskShard", max: 3,
             customAdd: BindableFunctions.GiveMaskShard, customRemove: BindableFunctions.TakeMaskShard);
-        AppendIncrementTile("MASKSANDSPOOLS_SPOOLFRAGMENTS", () => PlayerData.instance.silkSpoolParts,
-            value => PlayerData.instance.silkSpoolParts = value, "Inv_SpoolFragment", max: 1,
+        AppendIncrementTile("MASKSANDSPOOLS_SPOOLFRAGMENTS", () => PlayerData.instance.vesselFragments,
+            value => PlayerData.instance.SetInt(nameof(PlayerData.vesselFragments), value), "Inv_SpoolFragment", max: 2,
             customAdd: BindableFunctions.GiveSpoolFragment, customRemove: BindableFunctions.TakeSpoolFragment);
         AppendTileRow(3);
         AppendIncrementTile("MASKSANDSPOOLS_HEALTH", () => PlayerData.instance.health, SetHealth, image: "Inv_Health",
@@ -320,18 +322,15 @@ public class MainPanel : CanvasPanel
             }
         }
 
-        AppendIncrementTile("MASKSANDSPOOLS_SILK", () => PlayerData.instance.silk, SetSilk, image: "Inv_Silk");
+        AppendIncrementTile("MASKSANDSPOOLS_SILK", () => (PlayerData.instance.MPCharge + PlayerData.instance.MPReserve) / 33, SetSilk,
+            image: "Inv_Silk", max: 6);
 
         static void SetSilk(int value)
         {
-            if (value > PlayerData.instance.silk)
-            {
-                HeroController.instance.AddSilk(value - PlayerData.instance.silk, true);
-            }
-            else if (value < PlayerData.instance.silk)
-            {
-                HeroController.instance.TakeSilk(PlayerData.instance.silk - value);
-            }
+            int soul = value * 33;
+            PlayerData.instance.MPCharge = Math.Min(soul, PlayerData.instance.maxMP);
+            PlayerData.instance.MPReserve = Math.Min(soul - PlayerData.instance.MPCharge, PlayerData.instance.MPReserveMax);
+            HudHelper.RefreshSpool();
         }
 
         AppendWideTile("MASKSANDSPOOLS_LIFEBLOOD", BuildLifebloodTile, image: "Inv_Lifeblood");

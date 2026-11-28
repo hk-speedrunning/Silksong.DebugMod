@@ -1,4 +1,3 @@
-using BepInEx;
 using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
@@ -8,6 +7,7 @@ using DebugMod.UI;
 using DebugMod.UI.CommandPalette;
 using HarmonyLib;
 using JetBrains.Annotations;
+using Modding;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -17,13 +17,15 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using USceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace DebugMod;
 
-[BepInAutoPlugin("io.github.hk-speedrunning.debugmod")]
-[BepInDependency("org.silksong-modding.modlist", "0.2.0")]
-public partial class DebugMod : BaseUnityPlugin
+public partial class DebugMod : Mod, ITogglableMod
 {
+    public const string Id = "io.github.hk-speedrunning.debugmod";
+    public static string Version { get; } = typeof(DebugMod).Assembly.GetName().Version.ToString(3);
+
     private static GameManager _gm;
     private static InputHandler _ih;
     private static HeroController _hc;
@@ -32,7 +34,7 @@ public partial class DebugMod : BaseUnityPlugin
     private static Collider2D _refHeroCollider;
     private static LightBlurredBackground _lbb;
 
-    internal static GameManager GM => _gm != null ? _gm : (_gm = GameManager.SilentInstance);
+    internal static GameManager GM => _gm != null ? _gm : (_gm = GameManager._instance);
     internal static InputHandler IH => _ih != null ? _ih : (_ih = GM.inputHandler);
     internal static HeroController HC => _hc != null ? _hc : (_hc = HeroController.instance);
     internal static GameObject RefKnight => _refKnight != null ? _refKnight : (_refKnight = HC.gameObject);
@@ -50,7 +52,6 @@ public partial class DebugMod : BaseUnityPlugin
 
     public static Settings settings { get; set; } = new();
     private static bool settingsLoaded;
-    internal static bool modsFinishedLoading;
 
     public static readonly CommandPaletteRegistry CommandPaletteRegistry = new();
 
@@ -82,20 +83,31 @@ public partial class DebugMod : BaseUnityPlugin
     internal static readonly Dictionary<MethodInfo, BindAction> bindsByMethod = new();
     public static event Action<string, Binding?> bindUpdated;
 
+    public override string GetVersion() => Version;
+
+    public override void Initialize()
+    {
+        Awake();
+        OnEnable();
+    }
+
+    public void Unload()
+    {
+        OnDisable();
+        OnDestroy();
+    }
+
     public void Awake()
     {
-        settings.InitMenu(Config);
         LoadSettings();
 
-        if (settings.LogUnityExceptions
-            // If there's an existing unity log source, then messages are logged already
-            // so no need to log them separately
-            && !BepInEx.Logging.Logger.Sources.Any(x => x is BepInEx.Logging.UnityLogSource))
+        if (settings.LogUnityExceptions)
         {
             Application.logMessageReceived += HandleUnityLog;
         }
 
         bindActions.Clear();
+        bindsByMethod.Clear();
         foreach (MethodInfo method in typeof(BindableFunctions).GetMethods(BindingFlags.Public | BindingFlags.Static))
         {
             object[] attributes = method.GetCustomAttributes(typeof(BindableMethod), false);
@@ -127,31 +139,16 @@ public partial class DebugMod : BaseUnityPlugin
             settings.binds.Add("CHEATS_NOCLIPSPEEDINCREASE", new Binding(KeyCode.LeftShift));
         }
 
-        // Updates the config entries
-        bindUpdated?.Invoke("MODUI_TOGGLEALLUI", settings.binds["MODUI_TOGGLEALLUI"]);
-        bindUpdated?.Invoke("MODUI_TOGGLECOMMANDPALETTE", settings.binds["MODUI_TOGGLECOMMANDPALETTE"]);
-
         SaveStateManager.Initialize();
         TimeScale.Initialize();
 
         harmony = new Harmony(Id);
         harmony.PatchAll(typeof(BasePatches));
 
-        SceneManager.activeSceneChanged += LevelActivated;
-
-        if (modsFinishedLoading)
-        {
-            // Probably unreachable
-            OnFinishedLoadingMods();
-        }
+        USceneManager.activeSceneChanged += LevelActivated;
+        BasePatches.AddHooks();
 
         KeyBindLock = false;
-
-        bool isHotReload = GameManager.SilentInstance != null;
-        if (isHotReload)
-        {
-            OnFinishedLoadingMods();
-        }
 
         Log("Initialized");
     }
@@ -181,7 +178,8 @@ public partial class DebugMod : BaseUnityPlugin
         harmony?.UnpatchSelf();
 
         Application.logMessageReceived -= HandleUnityLog;
-        SceneManager.activeSceneChanged -= LevelActivated;
+        USceneManager.activeSceneChanged -= LevelActivated;
+        BasePatches.RemoveHooks();
 
         SceneWatcher.Unload();
         CocoonPreviewer.Unload();
@@ -279,7 +277,7 @@ public partial class DebugMod : BaseUnityPlugin
         if (_loadingChar)
         {
             string playtime = TimeSpan.FromSeconds(PlayerData.instance.playTime).ToString(@"hh\:mm\:ss");
-            LogConsole($"DebugMod {Version} on Silksong {VersionHelper.GameVersion}");
+            LogConsole($"DebugMod {Version} on Hollow Knight {VersionHelper.GameVersion}");
             LogConsole($"\tSave slot: {PlayerData.instance.profileID}");
             LogConsole($"\tProfile playtime: {playtime}");
             LogConsole($"\tCompletion: {PlayerData.instance.completionPercentage}%");
@@ -396,24 +394,24 @@ public partial class DebugMod : BaseUnityPlugin
         Localization.AddSheet(sheet);
     }
 
-    public static void LogDebug(string message)
+    public new static void LogDebug(string message)
     {
-        instance.Logger.LogDebug(message);
+        ((Loggable)instance).LogDebug(message);
     }
 
-    public static void Log(string message)
+    public new static void Log(string message)
     {
-        instance.Logger.LogInfo(message);
+        ((Loggable)instance).Log(message);
     }
 
-    public static void LogWarn(string message)
+    public new static void LogWarn(string message)
     {
-        instance.Logger.LogWarning(message);
+        ((Loggable)instance).LogWarn(message);
     }
 
-    public static void LogError(string message)
+    public new static void LogError(string message)
     {
-        instance.Logger.LogError(message);
+        ((Loggable)instance).LogError(message);
     }
 
     public static void LogConsole(string message)

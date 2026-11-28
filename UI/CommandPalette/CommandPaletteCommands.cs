@@ -87,8 +87,8 @@ public static class CommandPaletteCommands
     private static IEnumerator Teleport(string scene, string gate)
     {
         if (UIManager.instance.uiState.ToString() == "PAUSED")
-            yield return GameManager.instance.PauseGameToggle(false);
-
+            yield return GameManager.instance.PauseGameToggle();
+        
         GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo
         {
             SceneName = scene,

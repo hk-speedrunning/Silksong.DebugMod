@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using USceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace DebugMod.Helpers;
 
@@ -32,7 +33,7 @@ internal static class Utils
     {
         string[] parts = path.Split('/');
 
-        GameObject go = SceneManager.GetActiveScene().GetRootGameObjects().First(x => x.name == parts[0]);
+        GameObject go = USceneManager.GetActiveScene().GetRootGameObjects().First(x => x.name == parts[0]);
 
         for (int i = 1; i < parts.Length; i++)
         {
@@ -64,7 +65,7 @@ internal static class Utils
     {
         return state.Actions.FirstOrDefault(act => act is T) as T;
     }
-    
+
     public static void Add<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value, bool condition)
         where TKey : notnull
     {

@@ -7,9 +7,11 @@
 	
 	  <!-- EXTRA: Add an <ItemGroup> w/ <PluginFolderPath Include="/path/to/folder" /> for each folder to copy to. -->
     <Import Condition="Exists('SilksongPath.props')" Project="SilksongPath.props" />
+    <PropertyGroup Condition="'$(TargetFramework)' == ''"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
+    <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFrameworks>hk1512620</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -34,9 +36,9 @@
 
     <NeutralLanguage>EN</NeutralLanguage>
 
-		<!-- Set a GameVersion if none is set -->
-		<!-- There should be _no_ compile-time differences; we should default to latest as often as possible. -->
-		<GameVersion Condition="'$(GameVersion)' == ''">1.1.33339</GameVersion>
+    <!-- exclude, otherwise the 0Harmony.dll copied to the temp dir is deleted and CopyAndPackageMod tries to copy it afterwards-->
+    <DefaultItemExcludes>$(DefaultItemExcludes);thunderstore/temp/**</DefaultItemExcludes>
+    
   </PropertyGroup>
 
 
@@ -49,14 +51,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
-    <PackageReference Include="BepInEx.Core" Version="5.4.21" />
-    <PackageReference Include="HarmonyX" Version="2.9.0" />
-    <PackageReference Include="Hamunii.BepInEx.AutoPlugin" Version="2.1.0" PrivateAssets="all" />
+    <PackageReference Include="HarmonyX" Version="$(HarmonyVersion)" />
     <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.27.0" PrivateAssets="all" />
-    <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" IncludeAssets="compile" />
-    <PackageReference Include="Silksong.GameLibs" Version="1.2.0-silksong$(GameVersion)" PrivateAssets="all" />
-    <PackageReference Include="Silksong.I18N" Version="1.1.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(HarmonyLibFramework)' != ''">
+    <!-- the netstandard2.0 build references System.Reflection.Emit.* assemblies that the game does not ship -->
+    <PackageReference Update="HarmonyX" ExcludeAssets="compile;runtime" />
+    <Reference Include="0Harmony" HintPath="$(NuGetPackageRoot)harmonyx/$(HarmonyVersion)/lib/$(HarmonyLibFramework)/0Harmony.dll" />
   </ItemGroup>
 
   <ItemGroup>
@@ -75,6 +77,13 @@
 		<Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/plugins" />
 		<Binaries Include="$(ProjectDir)/languages/*.json" LocalDir="languages" PackDir="plugins/languages" />
 	</ItemGroup>
+
+  <!-- ReferencePath only exists in the build targets -->
+  <Target Name="AddDependenciesToBinaries" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <Binaries Include="@(ReferencePath)" Condition="'%(Filename)' == '0Harmony'" LocalDir="/" PackDir="/plugins" />
+    </ItemGroup>
+  </Target>
 
   <Target Name="PackageThunderstore" AfterTargets="PostBuildEvent">
     <PropertyGroup>

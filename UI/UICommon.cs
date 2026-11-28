@@ -132,7 +132,7 @@ public static class UICommon
                 case "TrajanPro-Regular":
                     trajanNormal = f;
                     break;
-                case "ARIAL":
+                case "LegacyRuntime":
                     arial = f;
                     break;
             }

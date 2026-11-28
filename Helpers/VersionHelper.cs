@@ -18,6 +18,4 @@ public static class VersionHelper
         Minor = int.Parse(match.Groups[2].Value);
         Revision = int.Parse(match.Groups[3].Value);
     }
-
-    public static bool SeaOfSorrow => Minor >= 1;
 }

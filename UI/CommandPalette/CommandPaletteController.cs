@@ -45,7 +45,6 @@ public sealed class CommandPaletteController : MonoBehaviour
     private bool mouseMovedSinceOpen;
     private string queryBeforeWordDelete;
     private readonly object freezeOwner = new();
-    private readonly object inputBlocker = new();
 
     public static bool IsOpen => _instance != null && _instance.panel != null && _instance.panel.ActiveSelf;
 
@@ -81,7 +80,6 @@ public sealed class CommandPaletteController : MonoBehaviour
         try
         {
             TimeScale.VoteFreeze(freezeOwner, false);
-            SetGameInputBlocked(false);
         }
         catch (Exception e)
         {
@@ -233,7 +231,6 @@ public sealed class CommandPaletteController : MonoBehaviour
         selectedIndex = 0;
         mouseMovedSinceOpen = false;
         panel.ActiveSelf = true;
-        SetGameInputBlocked(true);
         queryField.Activate();
         Render();
     }
@@ -241,18 +238,9 @@ public sealed class CommandPaletteController : MonoBehaviour
     private void Close()
     {
         TimeScale.VoteFreeze(freezeOwner, false);
-        SetGameInputBlocked(false);
         panel.ActiveSelf = false;
         queryField.Deactivate();
         EventSystem.current.SetSelectedGameObject(null);
-    }
-
-    private void SetGameInputBlocked(bool shouldBlock)
-    {
-        HeroController hero = HeroController.SilentInstance;
-        if (!hero) return;
-        if (shouldBlock) hero.AddInputBlocker(inputBlocker);
-        else hero.RemoveInputBlocker(inputBlocker);
     }
 
     private IEnumerable<PaletteEntry> CurrentEntries()

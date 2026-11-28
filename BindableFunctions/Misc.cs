@@ -1,7 +1,9 @@
-﻿using DebugMod.Helpers;
+﻿using System.Linq;
+using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.UI;
+using GlobalEnums;
 using UnityEngine;
 
 namespace DebugMod;
@@ -24,7 +26,7 @@ public static partial class BindableFunctions
         {
             if (UIManager.instance.uiState.ToString() == "PAUSED")
             {
-                InputHandler.Instance.StartCoroutine(GameManager.instance.PauseGameToggle(false));
+                InputHandler.Instance.StartCoroutine(GameManager.instance.PauseGameToggle());
                 GameManager.instance.HazardRespawn();
                 DebugMod.LogConsole("Closing pause menu and respawning...");
                 return;
@@ -68,7 +70,7 @@ public static partial class BindableFunctions
         }
         else
         {
-            HeroController.instance.DamageSelf(1);
+            HeroController.instance.TakeDamage(HeroController.instance.gameObject, HeroController.instance.cState.facingRight ? CollisionSide.right : CollisionSide.left, 1, 1);
             DebugMod.LogConsole("Attempting self damage");
         }
     }
@@ -78,7 +80,7 @@ public static partial class BindableFunctions
     {
         if (!HeroController.instance.cState.dead && !HeroController.instance.cState.transitioning)
         {
-            Polyfills.HeroController_Die();
+            HeroController.instance.StartCoroutine(HeroController.instance.Die());
             DebugMod.LogConsole("Killed player");
         }
     }
@@ -86,8 +88,19 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MISC_BREAKCOCOON", category = "CATEGORY_MISC")]
     public static void BreakCocoon()
     {
-        HeroController.instance?.CocoonBroken();
-        EventRegister.SendEvent("BREAK HERO CORPSE");
+        int geo = PlayerData.instance.geoPool;
+        PlayerData.instance.geoPool = 0;
+        PlayerData.instance.shadeScene = "None";
+        GameManager.instance.EndSoulLimiter();
+        HeroController.instance.AddGeo(geo);
+        FSMUtility.SendEventToGameObject(GameCameras.instance.soulOrbFSM.gameObject, "SOUL LIMITER DOWN", true);
+
+        GameObject shade = GameManager.instance.sm.gameObject.scene.GetRootGameObjects()
+            .FirstOrDefault(go => go.name == "Hollow Shade(Clone)");
+        if (shade)
+        {
+            shade.LocateMyFSM("Shade Control").SendEvent("ZERO HP");
+        }
     }
 
     [BindableMethod(name = "MISC_RESETCURRENTSCENEDATA", category = "CATEGORY_MISC")]
@@ -120,7 +133,8 @@ public static partial class BindableFunctions
 
         //nail damage
         DebugMod.extraNailDamage = 0;
-        PlayerData.instance.nailUpgrades = 0;
+        PlayerData.instance.SetInt(nameof(PlayerData.nailSmithUpgrades), 0);
+        PlayerData.instance.SetInt(nameof(PlayerData.nailDamage), 5);
         PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
 
         //Hero Light

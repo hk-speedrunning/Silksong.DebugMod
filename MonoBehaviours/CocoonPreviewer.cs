@@ -1,5 +1,6 @@
 ﻿using DebugMod.UI;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace DebugMod.MonoBehaviours;
@@ -13,6 +14,9 @@ public class CocoonPreviewer : MonoBehaviour
     private GameObject cocoon;
     private GameObject compass;
 
+    private CustomSceneManager shadeMarkersScene;
+    private GameObject[] shadeMarkers;
+
     public static void Unload()
     {
         foreach (GameObject cocoon in activeCocoonPreviews)
@@ -21,7 +25,7 @@ public class CocoonPreviewer : MonoBehaviour
         }
         activeCocoonPreviews.Clear();
 
-        if (GameManager.SilentInstance is { } gameManager && gameManager.TryGetComponent(out CocoonPreviewer previewer))
+        if (GameManager._instance is { } gameManager && gameManager.TryGetComponent(out CocoonPreviewer previewer))
         {
             Destroy(previewer);
         }
@@ -35,57 +39,36 @@ public class CocoonPreviewer : MonoBehaviour
             return;
         }
 
-        if (CalculatePosition(out Vector2 position, out bool atHeroCorpseMarker))
+        if (CalculatePosition(out Vector2 position))
         {
             if (!cocoon)
             {
-                GameObject prefab = FindAnyObjectByType<CustomSceneManager>().heroCorpsePrefab;
-                cocoon = Instantiate(prefab, new Vector3(position.x, position.y, prefab.transform.position.z), Quaternion.identity);
+                tk2dSprite prefabSprite = GameManager.instance.sm.hollowShadeObject.GetComponent<tk2dSprite>();
+                cocoon = new GameObject("Shade Preview");
+                cocoon.transform.position = new Vector3(position.x, position.y, 0.006f);
+                tk2dSprite sprite = tk2dSprite.AddComponent(cocoon, prefabSprite.Collection, prefabSprite.spriteId);
+                sprite.color = new Color(0.8f, 1f, 1f, 0.4f);
                 activeCocoonPreviews.Add(cocoon);
-
-                Destroy(cocoon.GetComponent<BoxCollider2D>());
-                Destroy(cocoon.GetComponent<HarpoonHook>());
-                Destroy(cocoon.GetComponent<HitResponse>());
-                Destroy(cocoon.GetComponent<EnemyHitEffectsRegular>());
-                Destroy(cocoon.GetComponent<PlayRandomAudioEvent>());
 
                 compass = new GameObject("Compass", typeof(SpriteRenderer));
                 compass.transform.parent = cocoon.transform;
 
                 // arrow facing right because the arctan calculates angle relative to +x so using the right arrow means no extra correction
                 Texture2D texture = UICommon.images["Arrow"];
-                Sprite sprite = Sprite.Create(
+                Sprite compassSprite = Sprite.Create(
                     texture,
                     new Rect(0, 0, texture.width, texture.height),
                     new Vector2(0.5f, 0.5f),
                     64);
 
                 SpriteRenderer compassRenderer = compass.GetComponent<SpriteRenderer>();
-                compassRenderer.sprite = sprite;
+                compassRenderer.sprite = compassSprite;
                 compassRenderer.sortingOrder = 32767;
 
                 compass.transform.localScale *= 2;
             }
 
-            foreach (SpriteRenderer renderer in cocoon.GetComponentsInChildren<SpriteRenderer>())
-            {
-                if (renderer.gameObject.name != "Compass")
-                {
-                    renderer.color = new Color(0.8f, 1f, 1f, 0.4f);
-                }
-            }
-
-            RepositionFromWalls repositionFromWalls = cocoon.GetComponent<RepositionFromWalls>();
-            if (atHeroCorpseMarker)
-            {
-                repositionFromWalls.enabled = false;
-                cocoon.transform.position = new Vector3(position.x, position.y, cocoon.transform.position.z);
-            }
-            else
-            {
-                repositionFromWalls.enabled = true;
-                repositionFromWalls.Reposition();
-            }
+            cocoon.transform.position = new Vector3(position.x, position.y, cocoon.transform.position.z);
 
             Vector2 compassPos = HeroController.instance.transform.position + new Vector3(0f, 2f, 0f);
             Vector2 distance = position - compassPos;
@@ -104,25 +87,44 @@ public class CocoonPreviewer : MonoBehaviour
         }
     }
 
-    private bool CalculatePosition(out Vector2 position, out bool atHeroCorpseMarker)
+    // Mirrors the Set Shade state of the Hero Death Anim FSM
+    private bool CalculatePosition(out Vector2 position)
     {
-        if (HeroCorpseMarkerProxy.Instance)
+        string sceneName = GameManager.instance.GetSceneNameString();
+        switch (GameManager.instance.GetCurrentMapZone())
         {
-            position = HeroCorpseMarkerProxy.Instance.TargetScenePos;
-            atHeroCorpseMarker = HeroCorpseMarkerProxy.Instance.TargetGuid != null;
-            return HeroCorpseMarkerProxy.Instance.TargetSceneName == GameManager.instance.GetSceneNameString();
+            case "DREAM_WORLD" or "WHITE_PALACE" or "GODS_GLORY":
+                position = default;
+                return false;
+            case "COLOSSEUM":
+                position = new Vector2(27.2f, 45.6f);
+                return sceneName == "Room_Colosseum_02";
+            case "FINAL_BOSS":
+                position = new Vector2(219f, 10f);
+                return sceneName == "Room_Final_Boss_Atrium";
         }
 
-        HeroCorpseMarker marker = HeroCorpseMarker.GetClosest(HeroController.instance.transform.position);
+        if (GameManager.instance.sm != shadeMarkersScene)
+        {
+            shadeMarkersScene = GameManager.instance.sm;
+            shadeMarkers = GameObject.FindGameObjectsWithTag("Shade Marker");
+        }
+
+        Vector2 heroPosition = HeroController.instance.transform.position;
+        GameObject marker = shadeMarkers
+            .OrderBy(m => ((Vector2)m.transform.position - heroPosition).sqrMagnitude)
+            .FirstOrDefault();
         if (marker)
         {
-            position = marker.Position;
-            atHeroCorpseMarker = true;
+            position = marker.transform.position;
+            if (marker.LocateMyFSM("Spawn Offset") is { } offset)
+            {
+                position += new Vector2(offset.FsmVariables.GetFsmFloat("X").Value, offset.FsmVariables.GetFsmFloat("Y").Value);
+            }
         }
         else
         {
-            position = HeroController.instance.transform.position;
-            atHeroCorpseMarker = false;
+            position = heroPosition;
         }
 
         return true;

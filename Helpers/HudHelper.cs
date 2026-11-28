@@ -6,68 +6,61 @@ public static class HudHelper
 {
     public static void RefreshMasks()
     {
-        Transform hudCanvas = GameCameras.instance.hudCanvasSlideOut.transform;
-
-        // The health object might be inactive if we are loading from a save state
-        GameObject health = null;
-        for (int i = 0; i < hudCanvas.childCount; i++)
-        {
-            GameObject child = hudCanvas.GetChild(i).gameObject;
-            if (child.name == "Health")
-            {
-                health = child;
-                break;
-            }
-        }
-
-        health.LocateMyFSM("Low Health FX").FsmVariables.FindFsmGameObject("Health 1").Value.transform.localPosition =
-            health.LocateMyFSM("Low Health FX").FsmVariables.FindFsmVector3("H1 Initial Pos").Value;
-        health.LocateMyFSM("Low Health FX").SetState("Check Health");
+        Transform hudCanvas = GameCameras.instance.hudCanvas.transform;
+        Transform health = hudCanvas.Find("Health");
 
         foreach (PlayMakerFSM fsm in health.GetComponentsInChildren<PlayMakerFSM>())
         {
             if (fsm.FsmName == "health_display")
             {
-                // Fixes issues on Sea of Sorrow
-                fsm.enabled = true;
+                int healthNumber = fsm.FsmVariables.GetFsmInt("Health Number").Value;
+                bool showsFull = fsm.FsmVariables.GetFsmGameObject("Idle Sprite").Value.GetComponent<MeshRenderer>().enabled;
+                bool isFull = PlayerData.instance.health >= healthNumber;
 
-                if (fsm.gameObject.activeSelf)
+                // Going straight to "Empty"/"Idle" leaves the wrong sprite visible, so pick the correct transition
+                if (healthNumber > PlayerData.instance.maxHealth)
                 {
-                    fsm.fsm.OnEnable();
+                    fsm.SetState("Inactive");
                 }
-                else
+                else if (fsm.ActiveStateName == "Inactive")
                 {
-                    fsm.gameObject.SetActive(true);
+                    fsm.SetState("Idle");
                 }
-
-                fsm.FsmVariables.FindFsmBool("Initialised").Value = true;
-                fsm.FsmVariables.FindFsmBool("Skip HUD Frame Wait").Value = true;
-                fsm.SetState("Check Max HP");
+                else if (!isFull && showsFull)
+                {
+                    fsm.SetState("Break?");
+                }
+                else if (isFull && fsm.ActiveStateName != "Idle")
+                {
+                    fsm.SetState("Heal?");
+                }
             }
         }
     }
 
     public static void RefreshSpool()
     {
-        SilkSpool spool = GameCameras.instance.silkSpool;
-        spool.usingSilk.RemoveAll(x => x != SilkSpool.SilkUsingFlags.Normal);
-        spool.DrawSpool();
+        GameCameras.instance.soulOrbFSM.SendEvent(PlayerData.instance.MPCharge < PlayerData.instance.maxMP ? "MP DRAIN" : "MP SET");
 
-        Transform parent = spool.activeParent.transform.parent;
-        GameObject fleaEgg = null;
-        for (int i = 0; i < parent.childCount; i++)
+        Transform vessels = GameCameras.instance.soulOrbFSM.transform.Find("Vessels");
+        foreach (PlayMakerFSM fsm in vessels.GetComponentsInChildren<PlayMakerFSM>())
         {
-            GameObject child = parent.GetChild(i).gameObject;
-            if (child.name == "Tool Flea Egg HUD")
+            if (fsm.FsmName == "vessel_orb")
             {
-                fleaEgg = child;
-                break;
+                bool isObtained = PlayerData.instance.MPReserveMax >= fsm.FsmVariables.GetFsmInt("Full Amount").Value;
+                bool showsObtained = fsm.ActiveStateName != "Not Obtained";
+
+                if (isObtained && !showsObtained)
+                {
+                    fsm.SetState("Load Anim");
+                }
+                else if (!isObtained && showsObtained)
+                {
+                    fsm.SendEvent("UNBIND VESSEL ORB");
+                }
             }
         }
 
-        // Loading save states breaks this FSM for some reason
-        fleaEgg.GetComponent<SpriteRenderer>().enabled = ToolItemManager.GetToolByName("Flea Charm").IsEquippedHud;
-
-        HeroController.instance.hasSilkSpoolAppeared = true;
+        GameManager.instance.soulVessel_fsm.SendEvent("MP RESERVE UP");
     }
 }

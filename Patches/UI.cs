@@ -4,6 +4,7 @@ using DebugMod.UI.Canvas;
 using HarmonyLib;
 using InControl;
 using System.Linq;
+using UnityEngine;
 
 namespace DebugMod.Patches;
 
@@ -42,13 +43,11 @@ public static partial class BasePatches
 
     #region hitboxes
 
-    [HarmonyPatch(typeof(PlayMakerUnity2DProxy), nameof(PlayMakerUnity2DProxy.Start))]
-    [HarmonyPostfix]
-    private static void PlayMakerUnity2DProxy_Start(PlayMakerUnity2DProxy __instance)
+    private static void OnColliderCreate(GameObject go)
     {
         if (HitboxRender.Instance != null)
         {
-            HitboxRender.Instance.UpdateHitbox(__instance.gameObject);
+            HitboxRender.Instance.UpdateHitbox(go);
         }
     }
 

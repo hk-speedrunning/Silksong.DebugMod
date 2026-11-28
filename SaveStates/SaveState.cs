@@ -8,7 +8,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 using USceneManager = UnityEngine.SceneManagement.SceneManager;
@@ -229,7 +228,7 @@ public class SaveState
         TimeSpan loadingStateTime = loadingStateTimer.Elapsed;
         DebugMod.LogConsole("Loaded savestate in " + loadingStateTime.ToString(@"ss\.fff") + "s");
 
-        yield return new WaitUntil(() => GameCameras.instance.hudCanvasSlideOut.gameObject);
+        yield return new WaitUntil(() => GameCameras.instance.hudCanvas);
         yield return null; // Not all HUD elements are ready immediately, wait one more frame
         HUDFixes();
 
@@ -271,7 +270,6 @@ public class SaveState
         if (abortDeath)
         {
             HeroController.instance.cState.dead = false;
-            HeroController.instance.cState.isFrostDeath = false;
         }
         DebugMod.CurrentInvulnCoro = null;
         DebugMod.CurrentDieCoro = null;
@@ -283,7 +281,7 @@ public class SaveState
 
         //ends hazard respawn animation
         var invPulse = HeroController.instance.GetComponent<InvulnerablePulse>();
-        invPulse.StopInvulnerablePulse();
+        invPulse.stopInvulnerablePulse();
 
         // Reset problematic cstates
         HeroController.instance.cState.hazardDeath = false;
@@ -294,24 +292,16 @@ public class SaveState
         // Close inventory and dialogue
         EventRegister.SendEvent("INVENTORY CANCEL");
         // If another scene load operation is in progress, loading the scene will hang
-        yield return ScenePreloader.ForceEndPendingOperations();
-        // CustomSceneManager.Start fails to run if the scene is immediately unloaded. Leaves the scene dark on next respawn.
-        // Without this wait, on the next respawn the scene stays black.
-        if (abortDeath && ScenePreloader._forceEndedOperations.Count > 0)
-            yield return null;
-        foreach (ScenePreloader.SceneLoadOp op in ScenePreloader._forceEndedOperations)
-        {
-            yield return Addressables.UnloadSceneAsync(op.Operation);
-        }
-        ScenePreloader._forceEndedOperations.Clear();
+        yield return ScenePreloader.FinishPendingOperations();
+        ScenePreloader.Cleanup();
 
         GameManager.instance.entryGateName = "dreamGate";
         GameManager.instance.startedOnThisScene = true;
 
         if (loadSafely)
         {
-            string dummyScene = "Demo Start";
-            Addressables.LoadSceneAsync($"Scenes/{dummyScene}");
+            string dummyScene = "Room_Mender_House";
+            USceneManager.LoadSceneAsync(dummyScene);
             yield return new WaitUntil(() => USceneManager.GetActiveScene().name == dummyScene);
         }
 
@@ -351,24 +341,24 @@ public class SaveState
             yield return new WaitUntil(() => GameManager.instance.IsInSceneTransition == false);
             for (int i = 1; i < sceneData.Length; i++)
             {
-                while (SceneManager.loadedSceneCount > i)
+                while (USceneManager.loadedSceneCount > i)
                 {
                     // When we load a scene with a corresponding boss scene, we get more scenes than we expected. Unload the additional scenes.
-                    DebugMod.LogDebug($"{SceneManager.loadedSceneCount} scenes loaded, expected {i} ({SceneWatcher.LoadedScenes.Join(lsi => $"{lsi.name}")})");
+                    DebugMod.LogDebug($"{USceneManager.loadedSceneCount} scenes loaded, expected {i} ({SceneWatcher.LoadedScenes.Join(lsi => $"{lsi.name}")})");
                     if (SceneWatcher.LoadedScenes[i].name == sceneData[i].name)
                     {
                         DebugMod.LogDebug($"Extra scene matches state, skipping load {i} ({sceneData[i].name})");
                         i++;
                         continue;
                     }
-                    var unloadOp = SceneManager.UnloadSceneAsync((Scene)SceneWatcher.LoadedScenes[i].sceneObject!);
+                    var unloadOp = USceneManager.UnloadSceneAsync((Scene)SceneWatcher.LoadedScenes[i].sceneObject!);
                     yield return unloadOp;
                 }
                 if (i >= sceneData.Length) { continue; } // Ensure we skip final load
 
                 SceneWatcher.LoadedSceneInfo.activeInfo = sceneData[i];
                 DebugMod.LogDebug($"Loading  scene {i}: {sceneData[i].name}");
-                var loadOp = Addressables.LoadSceneAsync($"Scenes/{sceneData[i].name}", LoadSceneMode.Additive);
+                var loadOp = USceneManager.LoadSceneAsync(sceneData[i].name, LoadSceneMode.Additive);
                 yield return loadOp;
                 SceneWatcher.LoadedSceneInfo.activeInfo = null;
                 GameManager.instance.RefreshTilemapInfo(sceneData[i].name);
@@ -400,7 +390,7 @@ public class SaveState
 
         try
         {
-            GameManager.instance.cameraCtrl.PositionToHeroInstant(false);
+            GameManager.instance.cameraCtrl.PositionToHero(false);
             GameManager.instance.cameraCtrl.isGameplayScene = true;
             GameManager.instance.UpdateUIStateFromGameState();
         }
@@ -417,8 +407,7 @@ public class SaveState
         // Reset various things that could be out of place depending on when the load started
         HeroController.instance.GetComponent<MeshRenderer>().enabled = true;
         DebugMod.RefHeroCollider.enabled = !DebugMod.heroColliderDisabled;
-        DebugMod.RefHeroCollider.excludeLayers &= ~0x100; // Re-enable Terrain layer (HWC.SwimBegin())
-        HeroBox.Inactive = DebugMod.heroColliderDisabled;
+        HeroBox.inactive = DebugMod.heroColliderDisabled;
         HeroController.instance.gameObject.layer = (int)PhysLayers.PLAYER;
         HeroController.instance.FinishedEnteringScene();
 
@@ -499,12 +488,7 @@ public class SaveState
     {
         PlayerData.instance.health = data.savedPd.health;
 
-        // TODO: restore blue health instead of clearing it
-        PlayerData.instance.healthBlue = 0;
-        EventRegister.SendEvent("HEALTH UPDATE");
-
         HudHelper.RefreshMasks();
-        HudHelper.RefreshSpool();
     }
     #endregion
 

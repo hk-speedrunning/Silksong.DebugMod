@@ -81,7 +81,7 @@ public static partial class BindableFunctions
         {
             DebugMod.heroColliderDisabled = false;
             DebugMod.RefHeroCollider.enabled = true;
-            HeroBox.Inactive = false;
+            HeroBox.inactive = false;
             DebugMod.LogConsole("Enabled hero collider" + (DebugMod.noclip ? " and disabled noclip" : ""));
             DebugMod.noclip = false;
             DebugMod.RefKnight.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezePosition;
@@ -90,7 +90,7 @@ public static partial class BindableFunctions
         {
             DebugMod.heroColliderDisabled = true;
             DebugMod.RefHeroCollider.enabled = false;
-            HeroBox.Inactive = true;
+            HeroBox.inactive = true;
             DebugMod.LogConsole("Disabled hero collider" + (DebugMod.noclip ? "" : " and enabled noclip"));
             DebugMod.noclip = true;
             DebugMod.noclipPos = DebugMod.RefKnight.transform.position;

@@ -2,7 +2,6 @@ using DebugMod.Helpers;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
 using GlobalEnums;
-using GlobalSettings;
 using HarmonyLib;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
@@ -47,12 +46,9 @@ public static partial class BasePatches
     #endregion
 
     // Infinite health and savestate on death
-    [HarmonyPatch(typeof(PlayerData), nameof(PlayerData.TakeHealth))]
-    [HarmonyPrefix]
-    private static void PlayerData_TakeHealth(ref int amount)
+    private static int OnTakeHealth(int amount)
     {
         int damage = DebugMod.infiniteHP ? 0 : amount;
-        amount = damage;
 
         bool WillDie()
         {
@@ -62,9 +58,8 @@ public static partial class BasePatches
         if (DebugMod.settings.LoadSavestateOnDeath && WillDie() && SaveState.loadingSavestate == null && SaveStateManager.GetQuickState().IsSet())
         {
             DebugMod.LogConsole("Lethal damage prevented, savestate loading");
-            DebugMod.instance.StartCoroutine(Routine());
-            amount = 0;
-            return;
+            GameManager.instance.StartCoroutine(Routine());
+            return 0;
 
             IEnumerator Routine()
             {
@@ -72,9 +67,11 @@ public static partial class BasePatches
                 SaveStateManager.LoadState(SaveStateManager.GetQuickState());
             }
         }
+
+        return damage;
     }
 
-    [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeSilk), typeof(int), typeof(SilkSpool.SilkTakeSource))]
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeMP))]
     [HarmonyPrefix]
     private static void TakeSilk(ref int amount)
     {
@@ -84,11 +81,9 @@ public static partial class BasePatches
         }
     }
 
-    [HarmonyPatch(typeof(PlayerData), nameof(PlayerData.nailDamage), MethodType.Getter)]
-    [HarmonyPostfix]
-    private static int Get_NailDamage(int nailDamage)
+    private static int OnGetPlayerInt(string name, int orig)
     {
-        return nailDamage + DebugMod.extraNailDamage;
+        return name == nameof(PlayerData.nailDamage) ? orig + DebugMod.extraNailDamage : orig;
     }
 
     // On later patches (at least <=1.0.30000) TimeManager.UpdateTimeScale checks for IsCheatsEnabled;
@@ -130,9 +125,9 @@ public static partial class BasePatches
     {
         if (DebugMod.saveLevelStateAction != null && DebugMod.saveLevelStateAction != "block")
         {
-            SceneData.instance.persistentBools.scenes.Remove(DebugMod.saveLevelStateAction);
-            SceneData.instance.persistentInts.scenes.Remove(DebugMod.saveLevelStateAction);
-            SceneData.instance.geoRocks.scenes.Remove(DebugMod.saveLevelStateAction);
+            SceneData.instance.persistentBoolItems.RemoveAll(data => data.sceneName == DebugMod.saveLevelStateAction);
+            SceneData.instance.persistentIntItems.RemoveAll(data => data.sceneName == DebugMod.saveLevelStateAction);
+            SceneData.instance.geoRocks.RemoveAll(data => data.sceneName == DebugMod.saveLevelStateAction);
 
             DebugMod.saveLevelStateAction = null;
         }

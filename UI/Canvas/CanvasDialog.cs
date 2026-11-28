@@ -126,7 +126,7 @@ public class CanvasDialog : CanvasPanel
     {
         ActiveSelf = false;
 
-        DebugMod.instance.StartCoroutine(Routine());
+        GameManager.instance.StartCoroutine(Routine());
 
         IEnumerator Routine()
         {
