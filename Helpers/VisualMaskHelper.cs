@@ -119,8 +119,6 @@ public static class VisualMaskHelper
 
         bool IsMask(GameObject go)
         {
-            if (go.GetComponent<MaskerBase>()) return true;
-            if (go.GetComponent<OverMaskerBase>()) return true;
             if (go.GetComponent<MaskerBlackout>()) return true;
             if (go.GetComponent<BlurPlane>()) return true;
             if (go.name.Contains("black_fader")) return true;

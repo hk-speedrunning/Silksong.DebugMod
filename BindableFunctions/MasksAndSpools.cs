@@ -37,9 +37,6 @@ public static partial class BindableFunctions
         {
             DebugMod.LogConsole("You have the maximum number of spools");
         }
-
-        PlayerData.instance.IsSilkSpoolBroken = false;
-        EventRegister.SendEvent("SPOOL UNBROKEN");
     }
 
     [BindableMethod(name = "MASKSANDSPOOLS_TAKEMASK", category = "CATEGORY_MASKSANDSPOOLS")]
@@ -203,14 +200,7 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_ADDLIFEBLOOD", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void Lifeblood()
     {
-        bool wasInLifebloodState = HeroController.instance.IsInLifebloodState;
-
         EventRegister.SendEvent("ADD BLUE HEALTH");
-
-        if (!wasInLifebloodState && HeroController.instance.IsInLifebloodState)
-        {
-            HeroController.instance.HitMaxBlueHealthBurst();
-        }
 
         DebugMod.LogConsole("Attempting to add lifeblood");
     }

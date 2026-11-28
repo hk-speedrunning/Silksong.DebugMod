@@ -39,16 +39,10 @@ public class SaveState
         public string saveScene;
         public PlayerData savedPd;
         public SceneData savedSd;
-        public SceneData.SerializableBoolData[] semiPersistentBools;
-        public SceneData.SerializableIntData[] semiPersistentInts;
         public Vector3 savePos;
         public bool facingLeft; // for backwards compatibility
         public bool facingRight;
         public bool isKinematized;
-        public int evoState;
-        public bool isMaggoted;
-        public float fleaBrewTimer;
-        public List<string> toolAmountsOverride;
         public string[] loadedScenes;
         public string[] loadedSceneActiveScenes;
         public string roomSpecificOptions;
@@ -68,27 +62,7 @@ public class SaveState
             facingLeft = _data.facingLeft;
             facingRight = _data.facingRight;
             isKinematized = _data.isKinematized;
-            evoState = _data.evoState;
-            isMaggoted = _data.isMaggoted;
-            fleaBrewTimer = _data.fleaBrewTimer;
             roomSpecificOptions = _data.roomSpecificOptions;
-
-            if (_data.toolAmountsOverride is not null)
-            {
-                toolAmountsOverride = new List<string>(_data.toolAmountsOverride);
-            }
-
-            if (_data.semiPersistentBools is not null)
-            {
-                semiPersistentBools = new SceneData.SerializableBoolData[_data.semiPersistentBools.Length];
-                Array.Copy(_data.semiPersistentBools, semiPersistentBools, _data.semiPersistentBools.Length);
-            }
-
-            if (_data.semiPersistentInts is not null)
-            {
-                semiPersistentInts = new SceneData.SerializableIntData[_data.semiPersistentInts.Length];
-                Array.Copy(_data.semiPersistentInts, semiPersistentInts, _data.semiPersistentInts.Length);
-            }
 
             if (_data.loadedScenes is not null)
             {
@@ -181,25 +155,10 @@ public class SaveState
 
         data.savedPd = JsonUtility.FromJson<PlayerData>(JsonUtility.ToJson(PlayerData.instance));
         data.savedSd = JsonUtility.FromJson<SceneData>(JsonUtility.ToJson(SceneData.instance));
-        data.semiPersistentBools = SaveSemiPersistent(SceneData.instance.persistentBools);
-        data.semiPersistentInts = SaveSemiPersistent(SceneData.instance.persistentInts);
         data.savePos = HeroController.instance.gameObject.transform.position;
         data.facingLeft = !HeroController.instance.cState.facingRight;
         data.facingRight = HeroController.instance.cState.facingRight;
         data.isKinematized = HeroController.instance.GetComponent<Rigidbody2D>().bodyType == RigidbodyType2D.Kinematic;
-        data.evoState = HeroController.instance.hunterUpgState.CurrentMeterHits;
-        data.isMaggoted = HeroController.instance.cState.isMaggoted;
-        data.fleaBrewTimer = Mathf.Max(HeroController.instance.quickeningTimeLeft, 0f);
-
-        if (PlayerData.instance.toolAmountsOverride != null)
-        {
-            // Unity seems to refuse to serialize all sensible ways of storing this
-            data.toolAmountsOverride = [];
-            foreach (var kvp in PlayerData.instance.toolAmountsOverride)
-            {
-                data.toolAmountsOverride.Add($"{kvp.Key}:{kvp.Value}");
-            }
-        }
 
         var scenes = SceneWatcher.LoadedScenes;
         data.loadedScenes = scenes.Select(s => s.name).ToArray();
@@ -213,31 +172,6 @@ public class SaveState
         return true;
     }
 
-    private static TContainer[] SaveSemiPersistent<TValue, TContainer>(SceneData.PersistentItemDataCollection<TValue, TContainer> collection)
-        where TContainer : SceneData.SerializableItemData<TValue>, new()
-    {
-        List<TContainer> list = [];
-
-        foreach (Dictionary<string, PersistentItemData<TValue>> scene in collection.scenes.Values)
-        {
-            foreach (PersistentItemData<TValue> item in scene.Values)
-            {
-                if (item.IsSemiPersistent)
-                {
-                    TContainer container = new()
-                    {
-                        SceneName = item.SceneName,
-                        ID = item.ID,
-                        Value = item.Value,
-                        Mutator = item.Mutator,
-                    };
-                    list.Add(container);
-                }
-            }
-        }
-
-        return list.ToArray();
-    }
     #endregion
 
     #region loading
@@ -309,18 +243,6 @@ public class SaveState
             }
         }
 
-        // Fixes spawning into surface water (can't do this any earlier since you would get forced out)
-        foreach (SurfaceWaterRegion water in Object.FindObjectsByType<SurfaceWaterRegion>(FindObjectsSortMode.None))
-        {
-            if (Physics2D.IsTouching(HeroController.instance.GetComponent<Collider2D>(), water.GetComponent<Collider2D>()))
-            {
-                yield return new WaitUntil(() => GameManager.instance.sceneLoad == null);
-                HeroController.instance.transform.position = data.savePos;
-                HeroController.instance.GetComponent<BoxCollider2D>().enabled = false;
-                HeroController.instance.GetComponent<BoxCollider2D>().enabled = true;
-                break;
-            }
-        }
     }
 
     private IEnumerator LoadImpl()
@@ -340,8 +262,6 @@ public class SaveState
         //TODO: Cleaner way to do this? Also get it to actually work
         if (DebugMod.CurrentInvulnCoro != null)
             HeroController.instance.StopCoroutine(DebugMod.CurrentInvulnCoro);
-        if (HeroController.instance.hazardRespawnRoutine != null)
-            HeroController.instance.StopCoroutine(HeroController.instance.hazardRespawnRoutine);
 
         if (DebugMod.CurrentDieCoro != null)
             HeroController.instance.StopCoroutine(DebugMod.CurrentDieCoro);
@@ -356,7 +276,6 @@ public class SaveState
         DebugMod.CurrentInvulnCoro = null;
         DebugMod.CurrentDieCoro = null;
         DebugMod.CurrentPlayerDeadCoro = null;
-        HeroController.instance.hazardRespawnRoutine = null;
         HeroController.instance.hazardInvulnRoutine = null;
 
         //fixes knockback storage
@@ -374,67 +293,6 @@ public class SaveState
 
         // Close inventory and dialogue
         EventRegister.SendEvent("INVENTORY CANCEL");
-        DialogueBox.EndConversation();
-        DialogueBox.HideInstant();
-        if (DialogueYesNoBox._instance.pane.isActiveAndEnabled) DialogueYesNoBox.ForceClose();
-        if (QuestYesNoBox._instance.pane.isActiveAndEnabled) QuestYesNoBox.ForceClose();
-
-        // Force end cutscenes to fix audio
-        foreach (CinematicPlayer cinematicPlayer in Object.FindObjectsByType<CinematicPlayer>(FindObjectsSortMode.None))
-        {
-            if (cinematicPlayer.videoType == CinematicPlayer.VideoType.InGameVideo)
-            {
-                cinematicPlayer.actCard = null;
-                yield return cinematicPlayer.FinishInGameVideo();
-            }
-        }
-
-        // Fast-forwards mist void-out (would cause audio to break if normal preload fix was used instead)
-        foreach (SceneTransitionZoneBase zone in Object.FindObjectsByType<SceneTransitionZoneBase>(FindObjectsSortMode.None))
-        {
-            if (zone.respawnRoutine != null)
-            {
-                zone.StopCoroutine(zone.respawnRoutine);
-                GameManager.instance.BeginSceneTransition
-                (
-                    new DebugModSaveStateSceneLoadInfo
-                    {
-                        SceneName = zone.TargetScene,
-                        EntryGateName = zone.TargetGate,
-                        EntryDelay = 0f,
-                        PreventCameraFadeOut = true,
-                        WaitForSceneTransitionCameraFade = false,
-                        Visualization = GameManager.SceneLoadVisualizations.Default,
-                        AlwaysUnloadUnusedAssets = loadSafely
-                    }
-                );
-                yield return new WaitUntil(() => !GameManager.instance.isLoading);
-            }
-        }
-
-        EventRegister.SendEvent("REST AREA MUSIC STOP");
-        ToolItemManager.SetIsInCutscene(false);
-        CameraBlurPlane.Spacing = 0f;
-        CameraBlurPlane.Vibrancy = 0f;
-        CameraBlurPlane.MaskLerp = 0f;
-        ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.clear, 0f);
-
-        // Fix slopes
-        foreach (SlideSurface surface in Object.FindObjectsByType<SlideSurface>(FindObjectsSortMode.None))
-        {
-            if (surface.isHeroAttached)
-            {
-                surface.Detach(false);
-            }
-        }
-
-        // Prevent silk spool regen from continuing after (or during!) the load.
-        HeroController.instance.ResetSilkRegen();
-        HeroController.instance.ClearSpoolMossChunks();
-
-        // Unparents player object and fixes interpolation
-        HeroController.instance.ElevatorReset();
-
         // If another scene load operation is in progress, loading the scene will hang
         yield return ScenePreloader.ForceEndPendingOperations();
         // CustomSceneManager.Start fails to run if the scene is immediately unloaded. Leaves the scene dark on next respawn.
@@ -446,8 +304,6 @@ public class SaveState
             yield return Addressables.UnloadSceneAsync(op.Operation);
         }
         ScenePreloader._forceEndedOperations.Clear();
-
-        string previousScene = GameManager.instance.GetSceneNameString();
 
         GameManager.instance.entryGateName = "dreamGate";
         GameManager.instance.startedOnThisScene = true;
@@ -461,30 +317,10 @@ public class SaveState
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(data.savedSd), SceneData.instance);
         GameManager.instance.ResetSemiPersistentItems();
-        RestoreSemiPersistent(data.semiPersistentBools, SceneData.instance.persistentBools);
-        RestoreSemiPersistent(data.semiPersistentInts, SceneData.instance.persistentInts);
-
-        StaticVariableList.ClearSceneTransitions(); // Clears cached data like quest board contents
-        GameManager.ReportUnload(previousScene); // Clears object pools in case the same scene is reloaded
 
         yield return null;
 
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(data.savedPd), PlayerData.instance);
-        PlayerData.instance.ResetCutsceneBools(); // These fields are NonSerialized so aren't overwritten
-
-        if (data.toolAmountsOverride?.Count > 0) 
-        {
-            PlayerData.instance.toolAmountsOverride = [];
-            foreach (string item in data.toolAmountsOverride)
-            {
-                string[] parts = item.Split(':');
-                PlayerData.instance.toolAmountsOverride[parts[0]] = int.Parse(parts[1]);
-            }
-        }
-        else
-        {
-            PlayerData.instance.toolAmountsOverride = null;
-        }
 
         SceneWatcher.LoadedSceneInfo[] sceneData = data
             .loadedScenes
@@ -544,10 +380,6 @@ public class SaveState
 
         HeroController.instance.CharmUpdate();
 
-        // invalidates caches
-        QuestManager.IncrementVersion();
-        CollectableItemManager.IncrementVersion();
-
         PlayMakerFSM.BroadcastEvent("CHARM INDICATOR CHECK");
         PlayMakerFSM.BroadcastEvent("TOOL EQUIPS CHANGED");
         PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
@@ -583,7 +415,6 @@ public class SaveState
         }
 
         // Reset various things that could be out of place depending on when the load started
-        HeroController.instance.SetLockStates(HeroLockStates.None);
         HeroController.instance.GetComponent<MeshRenderer>().enabled = true;
         DebugMod.RefHeroCollider.enabled = !DebugMod.heroColliderDisabled;
         DebugMod.RefHeroCollider.excludeLayers &= ~0x100; // Re-enable Terrain layer (HWC.SwimBegin())
@@ -631,30 +462,6 @@ public class SaveState
         TimeScale.Frozen = false;
     }
 
-    private static void RestoreSemiPersistent<TValue, TContainer>(TContainer[] list, SceneData.PersistentItemDataCollection<TValue, TContainer> collection)
-        where TContainer : SceneData.SerializableItemData<TValue>, new()
-    {
-        if (list != null)
-        {
-            foreach (TContainer container in list)
-            {
-                if (!collection.scenes.ContainsKey(container.SceneName))
-                {
-                    collection.scenes.Add(container.SceneName, []);
-                }
-
-                collection.scenes[container.SceneName][container.ID] = new PersistentItemData<TValue>
-                {
-                    SceneName = container.SceneName,
-                    ID = container.ID,
-                    Value = container.Value,
-                    Mutator = container.Mutator,
-                    IsSemiPersistent = true,
-                };
-            }
-        }
-    }
-
     //these are toggleable, as they will prevent glitches from persisting
     private void SaveStateGlitchFixes()
     {
@@ -665,7 +472,6 @@ public class SaveState
         rb2d.gravityScale = 0.79f;
 
         //invuln
-        HeroController.instance.gameObject.LocateMyFSM("Roar and Wound States").FsmVariables.FindFsmBool("Force Roar Lock").Value = false;
         HeroController.instance.cState.invulnerable = false;
 
         //no clip
@@ -686,61 +492,12 @@ public class SaveState
 
             HeroController.instance.cState.nearBench = false;
         }
-
-        // Pogo storage
-        if (HeroController.instance.currentDownspike)
-        {
-            HeroController.instance.currentDownspike.CancelAttack();
-        }
     }
 
     //Moving all HUD related code to here for clarity
     private void HUDFixes()
     {
-        Object.FindAnyObjectByType<InventoryPaneList>()?.gameObject?.LocateMyFSM("Inventory Control")?.SetState("Close");
-
-        if (CurrencyCounter._currencyCounters.TryGetValue(CurrencyType.Money, out List<CurrencyCounter> list))
-        {
-            foreach (CurrencyCounter counter in list)
-            {
-                counter.geoTextMesh.Text = data.savedPd.geo.ToString();
-            }
-        }
-        if (CurrencyCounter._currencyCounters.TryGetValue(CurrencyType.Shard, out list))
-        {
-            foreach (CurrencyCounter counter in list)
-            {
-                counter.geoTextMesh.Text = data.savedPd.ShellShards.ToString();
-            }
-        }
-
         PlayerData.instance.health = data.savedPd.health;
-
-        // Resets maggots, lifeblood overdose, buff tools, etc.
-        HeroController.instance.ClearEffects();
-
-        // Need to be done after ClearEffects()
-        if (data.isMaggoted)
-        {
-            HeroController.instance.cState.isMaggoted = true; // Avoids sound effect
-            HeroController.instance.SetIsMaggoted(true);
-            Utils.FindFSM("Maggots", "Maggot Effect").SetState("Is Maggoted?");
-        }
-
-        if (data.fleaBrewTimer > 0f)
-        {
-            HeroController.instance.ActivateQuickening();
-            HeroController.instance.quickeningTimeLeft = data.fleaBrewTimer;
-        }
-
-        HeroController.instance.hunterUpgState = new HeroController.HunterUpgCrestStateInfo { CurrentMeterHits = data.evoState };
-
-        // Reset timers
-        if (ToolItemManager.IsToolEquipped("Sprintmaster"))
-        {
-            HeroController.instance.gameObject.LocateMyFSM("Sprint Silk Usage").SetState("Reset Timer");
-        }
-        HeroController.instance.SetFrostAmount(0f);
 
         // TODO: restore blue health instead of clearing it
         PlayerData.instance.healthBlue = 0;
@@ -748,18 +505,6 @@ public class SaveState
 
         HudHelper.RefreshMasks();
         HudHelper.RefreshSpool();
-
-        // Spawns tool icons if they weren't already visible
-        EventRegister.SendEvent("LAST HP ADDED");
-
-        // Update active crest behind health display
-        BindOrbHudFrame bindOrb = Object.FindAnyObjectByType<BindOrbHudFrame>();
-        if (bindOrb)
-        {
-            bindOrb.isActive = true;
-            bindOrb.currentFrameCrest = null;
-            bindOrb.Refresh(true, false);
-        }
     }
     #endregion
 

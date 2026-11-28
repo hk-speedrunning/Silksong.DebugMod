@@ -62,12 +62,9 @@ public partial class DebugMod : BaseUnityPlugin
 
     internal static HitInstance? lastHit;
     internal static int lastDamage;
-    [CanBeNull] internal static HealthManager.DamageScalingConfig lastScaling;
-    internal static int lastScaleLevel;
 
     public static bool infiniteHP;
     public static bool infiniteSilk;
-    public static bool infiniteTools;
     public static bool playerInvincible;
     public static bool noclip;
     internal static Vector3 noclipPos;
@@ -77,7 +74,6 @@ public partial class DebugMod : BaseUnityPlugin
     public static bool overrideLoadLockout = false;
     public static int extraNailDamage;
     public static bool forcePaused;
-    public static bool freeEquip;
     internal static string saveLevelStateAction;
 
     public static bool Invincible => playerInvincible || noclip && settings.NoclipGivesInvincibility;
@@ -272,8 +268,6 @@ public partial class DebugMod : BaseUnityPlugin
 
         lastHit = null;
         lastDamage = 0;
-        lastScaling = null;
-        lastScaleLevel = 0;
 
         _loadingChar = true;
     }

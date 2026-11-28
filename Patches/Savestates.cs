@@ -109,17 +109,6 @@ public static partial class BasePatches
 
     #endregion
 
-    // Prevents savestates loaded while in water from warping to the wrong point.
-    [HarmonyPatch(typeof(HeroWaterController), nameof(HeroWaterController.TumbleOut))]
-    [HarmonyPrefix]
-    private static bool HeroWaterController_TumbleOut_Prefix(HeroWaterController __instance)
-    {
-        if (SaveState.loadingSavestate == null) return true;
-
-        Polyfills.HeroWaterController_ExitedWater(__instance);
-        return false;
-    }
-
     // Bring back dream gate transitions >:(
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.FindEntryPoint))]
     [HarmonyPrefix]
@@ -142,35 +131,4 @@ public static partial class BasePatches
         return SaveState.loadingSavestate == null;
     }
 
-    // Fixes issue where the inventory FSM can unfreeze time while the game is still paused
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.SetIsInventoryOpen))]
-    [HarmonyPrefix]
-    private static bool SetIsInventoryOpen(bool value)
-    {
-        if (!value && !PlayerData.instance.isInventoryOpen && GameManager.instance.isPaused)
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    // Allow roomspecifics to start an enemy arena at a specific wave
-    [HarmonyPatch(typeof(BattleScene), nameof(BattleScene.DoStartBattle), MethodType.Enumerator)]
-    [HarmonyTranspiler]
-    private static IEnumerable<CodeInstruction> DoStartBattle(IEnumerable<CodeInstruction> instructions)
-    {
-        CodeMatcher matcher = new(instructions);
-
-        // StartWave(0) -> StartWave(currentWave)
-        matcher.MatchForward(false,
-            new CodeMatch(OpCodes.Ldc_I4_0),
-            new CodeMatch(OpCodes.Call, typeof(BattleScene).GetMethod(nameof(BattleScene.StartWave))));
-        matcher.RemoveInstruction();
-        matcher.InsertAndAdvance(
-            new CodeInstruction(OpCodes.Ldloc_1),
-            new CodeInstruction(OpCodes.Ldfld, typeof(BattleScene).GetField(nameof(BattleScene.currentWave))));
-
-        return matcher.InstructionEnumeration();
-    }
 }

@@ -43,13 +43,6 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Infinite HP set to " + DebugMod.infiniteHP.ToString().ToUpper());
     }
 
-    [BindableMethod(name = "CHEATS_INFINITETOOLS", category = "CATEGORY_CHEATS")]
-    public static void ToggleInfiniteTools()
-    {
-        DebugMod.infiniteTools = !DebugMod.infiniteTools;
-        DebugMod.LogConsole("Infinite Tools set to " + DebugMod.infiniteTools.ToString().ToUpper());
-    }
-
     [BindableMethod(name = "CHEATS_INVINCIBILITY", category = "CATEGORY_CHEATS")]
     public static void ToggleInvincibility()
     {

@@ -81,18 +81,5 @@ public static partial class BasePatches
         HitInstance scaled = __instance.ApplyDamageScaling(hitInstance);
         DebugMod.lastHit = scaled;
         DebugMod.lastDamage = __instance.damageOverride ? 1 : Mathf.RoundToInt(scaled.DamageDealt * scaled.Multiplier);
-
-        DebugMod.lastScaling = __instance.damageScaling;
-
-        int scaleLevel = hitInstance.DamageScalingLevel - 1;
-        if (hitInstance.IsUsingNeedleDamageMult)
-        {
-            scaleLevel = PlayerData.instance.nailUpgrades;
-        }
-        else if (hitInstance.RepresentingTool && hitInstance.RepresentingTool.Type != ToolItemType.Skill)
-        {
-            scaleLevel = PlayerData.instance.ToolKitUpgrades;
-        }
-        DebugMod.lastScaleLevel = scaleLevel;
     }
 }

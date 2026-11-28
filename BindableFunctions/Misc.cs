@@ -8,14 +8,6 @@ namespace DebugMod;
 
 public static partial class BindableFunctions
 {
-    [BindableMethod(name = "MISC_TOGGLEACT3", category = "CATEGORY_MISC")]
-    public static void ToggleAct3()
-    {
-        PlayerData.instance.blackThreadWorld = !PlayerData.instance.blackThreadWorld;
-        DebugMod.LogConsole("Act 3 world is now " + (PlayerData.instance.blackThreadWorld ? "enabled" : "disabled")
-            + ", reload the scene to apply changes");
-    }
-
     [BindableMethod(name = "MISC_SETHAZARDRESPAWN", category = "CATEGORY_MISC")]
     public static void SetHazardRespawn()
     {
@@ -110,12 +102,6 @@ public static partial class BindableFunctions
     {
         DebugMod.saveLevelStateAction = "block";
         DebugMod.LogConsole("Scene data changes made since entering this scene will not be saved");
-    }
-
-    [BindableMethod(name = "MISC_QUEUEWALLJUMPINTERRUPT", category = "CATEGORY_MISC")]
-    public static void QueueWallJump()
-    {
-        HeroController.instance.queuedWallJumpInterrupt = true;
     }
 
     [BindableMethod(name = "MISC_LOCKKEYBINDS", category = "CATEGORY_MISC")]

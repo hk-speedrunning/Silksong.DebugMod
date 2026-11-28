@@ -1,7 +1,6 @@
 using DebugMod.Helpers;
 using DebugMod.UI.Canvas;
 using GlobalEnums;
-using GlobalSettings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -76,15 +75,12 @@ public class InfoPanel : CanvasPanel
         AppendInfo("INFOPANEL_LASTDAMAGEAMOUNT", () => DebugMod.lastHit != null ?
             $"{DebugMod.lastDamage} ({DebugMod.lastHit?.DamageDealt} x {DebugMod.lastHit?.Multiplier})" : Localization.Get("INFOPANEL_NONE"));
         AppendInfo("INFOPANEL_LASTDAMAGETYPE", () => DebugMod.lastHit?.AttackType.ToString() ?? Localization.Get("INFOPANEL_NONE"));
-        AppendInfo("INFOPANEL_LASTDAMAGESCALING", GetScaling);
 
         y += sectionBreak;
 
         AppendInfo("INFOPANEL_HEALTH", () => $"{PlayerData.instance.health} / {PlayerData.instance.maxHealth}");
         AppendInfo("INFOPANEL_SILK", () => $"{PlayerData.instance.silk} / {PlayerData.instance.CurrentSilkMaxBasic}");
         AppendInfo("INFOPANEL_COMPLETION", () => $"{PlayerData.instance.completionPercentage}%");
-        AppendInfo("INFOPANEL_FLEAS", () => $"{Gameplay.FleasCollectedCount} / 30");
-        AppendInfo("INFOPANEL_QUESTPOINTS", GetQuestPoints);
 
         if (DebugMod.settings.ExpandedInfoPanel)
         {
@@ -127,7 +123,6 @@ public class InfoPanel : CanvasPanel
 
         AppendInfo("INFOPANEL_WALLSTATES", GetWallState);
         AppendInfo("INFOPANEL_CANCAST", () => HeroController.instance.CanCast());
-        AppendInfo("INFOPANEL_CANSOAR", () => HeroController.instance.CanSuperJump());
         AppendInfo("INFOPANEL_CANQUICKMAP", () => HeroController.instance.CanQuickMap());
         AppendInfo("INFOPANEL_CANINVENTORY", () => HeroController.instance.CanOpenInventory());
 
@@ -259,12 +254,6 @@ public class InfoPanel : CanvasPanel
         return $"{heroX:.000000#}, {heroY:.000000#}";
     }
 
-    private static string GetQuestPoints()
-    {
-        QuestCompleteTotalGroup group = QuestManager.GetQuest("Soul Snare Pre").requiredCompleteTotalGroups[0];
-        return $"{group.CurrentValueCount} / {group.target}";
-    }
-
     private static string GetStringForBool(bool b)
     {
         return b ? "✓" : "X";
@@ -272,11 +261,6 @@ public class InfoPanel : CanvasPanel
 
     private static string GetSprintFlags()
     {
-        if (HeroController.instance.cState.isSprinting)
-        {
-            // isSprinting && dashing shouldn't be possible, but we'll add an indicator for it regardless.
-            return HeroController.instance.cState.dashing ? "✓✓" : "✓–";
-        }
         return HeroController.instance.cState.dashing ? "✓" : "X";
     }
 
@@ -285,7 +269,6 @@ public class InfoPanel : CanvasPanel
         List<string> jumpStates = [];
         if (HeroController.instance.cState.jumping) jumpStates.Add("✓");
         if (HeroController.instance.cState.doubleJumping) jumpStates.Add("◊");
-        if (HeroController.instance.isUmbrellaActive.Value) jumpStates.Add("†");
 
         return jumpStates.Count == 0 ? "X" : string.Join("", jumpStates);
     }
@@ -295,31 +278,7 @@ public class InfoPanel : CanvasPanel
         + (HeroController.instance.cState.touchingWall ? "T" : "‒") // Touch
         + (HeroController.instance.wallLocked ? "L" : "‒") // Lock
         + (HeroController.instance.cState.wallSliding ? "S" : "‒") // Slide
-        + (HeroController.instance.queuedWallJumpInterrupt ? "Q" : "‒") // Queued
         + (HeroController.instance.touchingWallR ? ">" : "‒"); // Right
-
-    private static string GetScaling()
-    {
-        if (DebugMod.lastScaling == null) return Localization.Get("INFOPANEL_NONE");
-
-        string[] scaleMultipliers =
-        [
-            $"{DebugMod.lastScaling.Level1Mult:.###}",
-            $"{DebugMod.lastScaling.Level2Mult:.###}",
-            $"{DebugMod.lastScaling.Level3Mult:.###}",
-            $"{DebugMod.lastScaling.Level4Mult:.###}",
-            $"{DebugMod.lastScaling.Level5Mult:.###}"
-        ];
-
-        // Level from HealthManager.ApplyDamageScaling
-        int level = DebugMod.lastScaleLevel;
-
-        if (level > 4) level = 4;
-        if (level >= 0) // Game behaviour; sub-zero levels scale to 1f so don't highlight any multiplier
-            scaleMultipliers[level] = $"({scaleMultipliers[level]})";
-
-        return string.Join("∶", scaleMultipliers);
-    }
 
     private static string GetTransitionStates()
     {
@@ -364,28 +323,16 @@ public class InfoPanel : CanvasPanel
         string n = DebugMod.IH.inputActions.DreamNail.State ? "n" : "   ";      // needolin
         string c = DebugMod.IH.inputActions.QuickCast.State ? "c" : "  ";       // cast
         string b = DebugMod.IH.inputActions.Cast.State ? "b" : "  ";            // bind
-        string t = DebugMod.IH.inputActions.Taunt.State ? "t" : "  ";           // taunt
         string m = DebugMod.IH.inputActions.QuickMap.State ? "m" : "   ";       // map
         string i = DebugMod.IH.inputActions.OpenInventory.State ? "i" : "  ";   // inventory
         string p = DebugMod.IH.inputActions.Pause.State ? "p" : "  ";           // pause
 
 
-        return $"{l}{u}{d}{r} {j}{s}{a}{h} {n}{c}{b}{t} {m}{i}{p}";
+        return $"{l}{u}{d}{r} {j}{s}{a}{h} {n}{c}{b} {m}{i}{p}";
     }
 
     private static string GetRoomSpecificText()
     {
-        string text = "";
-
-        MazeController mazeController = MazeController.NewestInstance;
-        if (mazeController && mazeController.gameObject.scene.name != "Dust_09")
-        {
-            text += $"{Localization.Get("INFOPANEL_MISTSCORE")}: {PlayerData.instance.CorrectMazeDoorsEntered}\n";
-            text += $"{Localization.Get("INFOPANEL_MISTCORRECTEXIT")}: {string.Join(", ",
-                mazeController.correctDoors.Select(gate => gate.name))}\n";
-        }
-
-        text = text.TrimEnd('\n');
-        return text;
+        return "";
     }
 }
