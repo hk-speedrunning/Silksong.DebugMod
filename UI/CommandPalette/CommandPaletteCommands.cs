@@ -31,11 +31,7 @@ public static class CommandPaletteCommands
     private static readonly Lazy<Dictionary<string, List<string>>> scenesByArea =
         new(() => JsonUtil.Deserialize<Dictionary<string, List<string>>>("DebugMod.Resources.scenes_by_area.jsonc"));
 
-    private static readonly string[] sceneBlacklist = [
-        "Bellway_Centipede_additive",
-        "Greymoor_08_caravan",
-        "Aqueduct_05_caravan"
-    ];
+    private static readonly string[] sceneBlacklist = [];
 
     private static IEnumerable<CommandPaletteItem> TeleportPoints()
     {
