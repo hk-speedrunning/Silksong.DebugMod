@@ -207,10 +207,10 @@ public class EnemyHandle : MonoBehaviour
                 {
                     damageCounter += damage;
                     lastDamageTime = Time.realtimeSinceStartup;
-                    if (damage > MaxHP * recentDamageDecayPercent)
+
+                    if (damage > MaxHP * recentDamageDecayPercent || decayingDamageCounter > 0)
                     {
                         decayingDamageCounter += damage;
-                        decayingDamageCounter = Math.Min(decayingDamageCounter, lastHealth);
                         decayingDamageCounter = Math.Min(decayingDamageCounter, MaxHP - HP);
                     }
                 }
