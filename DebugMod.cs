@@ -60,7 +60,7 @@ public partial class DebugMod : BaseUnityPlugin
     private static bool settingsLoaded;
 
     public static readonly CommandPaletteRegistry CommandPaletteRegistry = new();
-    
+
     public static readonly string ModBaseDirectory = Path.Combine(Application.persistentDataPath, "DebugModData");
 
     private static float _loadTime;
@@ -72,7 +72,6 @@ public partial class DebugMod : BaseUnityPlugin
     [CanBeNull] internal static HealthManager.DamageScalingConfig lastScaling;
     internal static int lastScaleLevel;
 
-    public static bool stateOnDeath;
     public static bool infiniteHP;
     public static bool infiniteSilk;
     public static bool infiniteTools;
@@ -295,7 +294,7 @@ public partial class DebugMod : BaseUnityPlugin
             return true;
         }
 
-        if (stateOnDeath && WillDie() && SaveState.loadingSavestate == null && SaveStateManager.GetQuickState().IsSet())
+        if (settings.LoadSavestateOnDeath && WillDie() && SaveState.loadingSavestate == null && SaveStateManager.GetQuickState().IsSet())
         {
             LogConsole("Lethal damage prevented, savestate loading");
             StartCoroutine(Routine());

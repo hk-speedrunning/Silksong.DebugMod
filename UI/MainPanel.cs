@@ -206,7 +206,7 @@ public class MainPanel : CanvasPanel
         exportPack = AppendBasicControl("SAVESTATES_EXPORTPACK", () => ExportPackDialog.Instance.Toggle(exportPack));
 
         AppendRow(1, 1);
-        AppendToggleControl("SAVESTATES_SAVESTATEONDEATH", () => DebugMod.stateOnDeath, BindableFunctions.LoadStateOnDeath);
+        AppendToggleControl("SAVESTATES_SAVESTATEONDEATH", () => DebugMod.settings.LoadSavestateOnDeath, BindableFunctions.LoadStateOnDeath);
         AppendBasicControl("SAVESTATES_OPENSAVESTATESFOLDER", () => OpenFolder(SaveStateManager.saveStatesBaseDirectory));
 
         AppendRow(1, 1);

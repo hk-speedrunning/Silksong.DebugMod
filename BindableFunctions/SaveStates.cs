@@ -65,8 +65,8 @@ public static partial class BindableFunctions
     [BindableMethod(name = "SAVESTATES_SAVESTATEONDEATH", category = "CATEGORY_SAVESTATES")]
     public static void LoadStateOnDeath()
     {
-        DebugMod.stateOnDeath = !DebugMod.stateOnDeath;
-        DebugMod.LogConsole("Quickslot savestate will now" + (DebugMod.stateOnDeath ? " be" : " no longer") + " loaded on death");
+        DebugMod.settings.LoadSavestateOnDeath = !DebugMod.settings.LoadSavestateOnDeath;
+        DebugMod.LogConsole("Quickslot savestate will now" + (DebugMod.settings.LoadSavestateOnDeath ? " be" : " no longer") + " loaded on death");
     }
 
     [BindableMethod(name = "SAVESTATES_OVERRIDELOADLOCKOUT", category = "CATEGORY_SAVESTATES")]

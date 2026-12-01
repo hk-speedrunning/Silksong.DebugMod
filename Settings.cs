@@ -14,6 +14,7 @@ public class Settings
     private string mainPanelCurrentTab;
     private int showHitBoxes;
     private bool showCursorWhileUnpaused;
+    private bool loadSavestateOnDeath;
 
     private bool mainPanelVisible = true;
     private bool enemiesPanelVisible = true;
@@ -29,7 +30,7 @@ public class Settings
     private static ConfigEntry<bool> expandedInfoPanel;
 
     private static ConfigEntry<bool> disableBossHpBars;
-    
+
     private static ConfigEntry<bool> safeSavestateLoading;
 
     public string LastLoadedPack
@@ -68,6 +69,16 @@ public class Settings
         set
         {
             showCursorWhileUnpaused = value;
+            DebugMod.SaveSettings();
+        }
+    }
+
+    public bool LoadSavestateOnDeath
+    {
+        get => loadSavestateOnDeath;
+        set
+        {
+            loadSavestateOnDeath = value;
             DebugMod.SaveSettings();
         }
     }
@@ -240,7 +251,7 @@ public class Settings
             "Make bosses use the default HP bar."
         );
         disableBossHpBars.SettingChanged += (_, _) => {
-        
+
         };
 
         safeSavestateLoading = config.Bind(
