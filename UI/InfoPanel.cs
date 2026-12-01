@@ -378,7 +378,7 @@ public class InfoPanel : CanvasPanel
     {
         string text = "";
 
-        MazeController mazeController = Object.FindAnyObjectByType<MazeController>();
+        MazeController mazeController = MazeController.NewestInstance;
         if (mazeController && mazeController.gameObject.scene.name != "Dust_09")
         {
             text += $"{Localization.Get("INFOPANEL_MISTSCORE")}: {PlayerData.instance.CorrectMazeDoorsEntered}\n";
