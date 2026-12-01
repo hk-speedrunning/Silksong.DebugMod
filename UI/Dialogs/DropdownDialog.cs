@@ -32,7 +32,11 @@ public class DropdownDialog : CanvasDialog
         LocalPosition = anchor.Position + new Vector2(0f, anchor.Size.y);
         Size = new Vector2(anchor.Size.x, 0f);
 
-        PanelBuilder builder = new(this);
+        CanvasScrollView scrollView = Add(new CanvasScrollView("ScrollView"));
+        CanvasPanel panel = scrollView.SetContent(new CanvasPanel("Panel"));
+        panel.Size = Size;
+
+        PanelBuilder builder = new(panel);
         builder.DynamicLength = true;
 
         buttons.Clear();
@@ -57,6 +61,9 @@ public class DropdownDialog : CanvasDialog
         }
 
         builder.Build();
+
+        float lowerBound = Math.Min(panel.Position.y + panel.Size.y, Screen.height - UICommon.Margin);
+        Size = scrollView.Size = new Vector2(panel.Size.x, lowerBound - panel.Position.y);
 
         // Needs to go on top of button backgrounds
         CanvasBorder border = Add(new CanvasBorder("TopBorder"));

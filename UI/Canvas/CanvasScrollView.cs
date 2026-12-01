@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using DebugMod.UI.Dialogs;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DebugMod.UI.Canvas;
@@ -56,9 +57,13 @@ public class CanvasScrollView : CanvasNode
 
         if (!Mathf.Approximately(Input.mouseScrollDelta.y, 0f) && IsMouseOver())
         {
-            float y = content.LocalPosition.y + Input.mouseScrollDelta.y * ScrollSpeed;
-            y = Mathf.Clamp(y, Mathf.Min(-GetScrollableHeight(), 0f), 0f);
-            content.LocalPosition = new Vector2(content.LocalPosition.x, Mathf.Round(y));
+            // Needed for scrolling to work in dropdowns. It's a hack but only needed for one case
+            if (!DropdownDialog.Instance.IsMouseOver() || GetQualifiedName().Contains(nameof(DropdownDialog)))
+            {
+                float y = content.LocalPosition.y + Input.mouseScrollDelta.y * ScrollSpeed;
+                y = Mathf.Clamp(y, Mathf.Min(-GetScrollableHeight(), 0f), 0f);
+                content.LocalPosition = new Vector2(content.LocalPosition.x, Mathf.Round(y));
+            }
         }
     }
 
