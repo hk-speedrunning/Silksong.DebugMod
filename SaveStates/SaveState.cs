@@ -352,6 +352,7 @@ public class SaveState
         if (abortDeath)
         {
             HeroController.instance.cState.dead = false;
+            HeroController.instance.cState.isFrostDeath = false;
         }
         DebugMod.CurrentHazardCoro = null;
         DebugMod.CurrentInvulnCoro = null;
