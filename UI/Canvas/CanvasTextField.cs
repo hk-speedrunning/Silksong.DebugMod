@@ -14,7 +14,7 @@ public class CanvasTextField : CanvasText
     public static bool AnyFieldFocused { get; private set; }
 
     private InputField inputField;
-    
+
     private static bool waitingForCloseRelease;
 
     public bool Clickable { get; set; } = true;
@@ -71,7 +71,7 @@ public class CanvasTextField : CanvasText
 
         AddEventTrigger(EventTriggerType.PointerDown, _ =>
         {
-            if (Clickable && !IsFocused())
+            if (Clickable && !IsFocused() && IsMouseOver())
             {
                 // For some reason clicking the input field doesn't clear the selection,
                 // but I actually prefer it that way

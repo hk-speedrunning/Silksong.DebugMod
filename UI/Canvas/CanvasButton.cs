@@ -131,7 +131,13 @@ public class CanvasButton : CanvasImage
 
         base.Build();
 
-        AddEventTrigger(EventTriggerType.PointerDown, _ => OnClicked?.Invoke());
+        AddEventTrigger(EventTriggerType.PointerDown, _ =>
+        {
+            if (IsMouseOver()) // Event system does not consider the clip rect
+            {
+                OnClicked?.Invoke();
+            }
+        });
 
         if (useHoverBorder)
         {
