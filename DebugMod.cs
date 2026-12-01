@@ -88,7 +88,6 @@ public partial class DebugMod : BaseUnityPlugin
 
     public static readonly Dictionary<string, BindAction> bindActions = new();
     internal static readonly Dictionary<MethodInfo, BindAction> bindsByMethod = new();
-    public static readonly Dictionary<KeyCode, int> alphaKeyDict = new();
     public static event Action<string, Binding?> bindUpdated;
 
     public void Awake()
@@ -133,13 +132,6 @@ public partial class DebugMod : BaseUnityPlugin
         // Updates the config entries
         bindUpdated?.Invoke("MODUI_TOGGLEALLUI", settings.binds["MODUI_TOGGLEALLUI"]);
         bindUpdated?.Invoke("MODUI_TOGGLECOMMANDPALETTE", settings.binds["MODUI_TOGGLECOMMANDPALETTE"]);
-
-        alphaKeyDict.Clear();
-        for (int i = 0; i < 10; i++)
-        {
-            alphaKeyDict.Add(KeyCode.Keypad0 + i, i);
-            alphaKeyDict.Add(KeyCode.Alpha0 + i, i);
-        }
 
         SaveStateManager.Initialize();
         TimeScale.Initialize();

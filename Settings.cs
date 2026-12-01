@@ -32,6 +32,7 @@ public class Settings
     private static ConfigEntry<bool> disableBossHpBars;
 
     private static ConfigEntry<bool> safeSavestateLoading;
+    private static ConfigEntry<bool> savestateNumpadKeys;
 
     public string LastLoadedPack
     {
@@ -203,6 +204,16 @@ public class Settings
         }
     }
 
+    public bool SavestateNumpadKeys
+    {
+        get => savestateNumpadKeys.Value;
+        set
+        {
+            savestateNumpadKeys.Value = value;
+            DebugMod.SaveSettings();
+        }
+    }
+
     internal void InitMenu(ConfigFile config)
     {
         // We store all the settings ourselves
@@ -259,6 +270,12 @@ public class Settings
             "Safe Savestate Loading",
             false,
             "Fixes some obscure issues when using savestates, but makes loading take longer."
+        );
+        savestateNumpadKeys = config.Bind(
+            "Savestates",
+            "Savestate Numpad Keys",
+            false,
+            "Whether to select savestates using the numpad instead of the regular number keys."
         );
     }
 

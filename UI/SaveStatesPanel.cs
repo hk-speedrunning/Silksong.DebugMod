@@ -404,11 +404,13 @@ public class SaveStatesPanel : CanvasPanel
     {
         if (InSelectState && !CanvasTextField.AnyFieldFocused)
         {
-            foreach (KeyValuePair<KeyCode, int> pair in DebugMod.alphaKeyDict)
+            KeyCode baseKey = DebugMod.settings.SavestateNumpadKeys ? KeyCode.Keypad0 : KeyCode.Alpha0;
+
+            for (int i = 0; i < 10; i++)
             {
-                if (Input.GetKeyDown(pair.Key))
+                if (Input.GetKeyDown(baseKey + i))
                 {
-                    DoSelectOperation(pair.Value);
+                    DoSelectOperation(i);
                     break;
                 }
             }
