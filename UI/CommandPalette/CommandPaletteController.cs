@@ -304,13 +304,25 @@ public sealed class CommandPaletteController : MonoBehaviour
                 break;
             case CommandPaletteItem.ToggleItem toggle:
                 Remember(entry);
-                toggle.Toggle();
-                Close();
+                try
+                {
+                    toggle.Toggle();
+                }
+                finally
+                {
+                    Close();
+                }
                 break;
             case CommandPaletteItem.ActionItem action:
                 Remember(entry);
-                action.Execute();
-                Close();
+                try
+                {
+                    action.Execute();
+                }
+                finally
+                {
+                    Close();
+                }
                 break;
         }
     }
