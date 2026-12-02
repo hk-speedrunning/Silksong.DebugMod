@@ -48,6 +48,7 @@ public class SaveState
         public bool isKinematized;
         public int evoState;
         public bool isMaggoted;
+        public float fleaBrewTimer;
         public List<string> toolAmountsOverride;
         public string[] loadedScenes;
         public string[] loadedSceneActiveScenes;
@@ -70,6 +71,7 @@ public class SaveState
             isKinematized = _data.isKinematized;
             evoState = _data.evoState;
             isMaggoted = _data.isMaggoted;
+            fleaBrewTimer = _data.fleaBrewTimer;
             roomSpecificOptions = _data.roomSpecificOptions;
 
             if (_data.toolAmountsOverride is not null)
@@ -188,6 +190,7 @@ public class SaveState
         data.isKinematized = HeroController.instance.GetComponent<Rigidbody2D>().bodyType == RigidbodyType2D.Kinematic;
         data.evoState = HeroController.instance.hunterUpgState.CurrentMeterHits;
         data.isMaggoted = HeroController.instance.cState.isMaggoted;
+        data.fleaBrewTimer = Mathf.Max(HeroController.instance.quickeningTimeLeft, 0f);
 
         if (PlayerData.instance.toolAmountsOverride != null)
         {
@@ -722,6 +725,12 @@ public class SaveState
             HeroController.instance.cState.isMaggoted = true; // Avoids sound effect
             HeroController.instance.SetIsMaggoted(true);
             Utils.FindFSM("Maggots", "Maggot Effect").SetState("Is Maggoted?");
+        }
+
+        if (data.fleaBrewTimer > 0f)
+        {
+            HeroController.instance.ActivateQuickening();
+            HeroController.instance.quickeningTimeLeft = data.fleaBrewTimer;
         }
 
         HeroController.instance.hunterUpgState = new HeroController.HunterUpgCrestStateInfo { CurrentMeterHits = data.evoState };
