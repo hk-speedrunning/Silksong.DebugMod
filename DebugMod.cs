@@ -44,12 +44,8 @@ public partial class DebugMod : BaseUnityPlugin
     internal static LightBlurredBackground LBB => _lbb != null ? _lbb : (_lbb = GameObject.FindFirstObjectByType<LightBlurredBackground>());
 
     //used to stop hazard coros
-    internal static IEnumerator CurrentHazardCoro;
-
     internal static IEnumerator CurrentInvulnCoro;
-
     internal static IEnumerator CurrentDieCoro;
-
     internal static IEnumerator CurrentPlayerDeadCoro;
 
 
@@ -305,9 +301,41 @@ public partial class DebugMod : BaseUnityPlugin
     //save coros so they can be forcibly stopped
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.HazardRespawn))]
     [HarmonyPostfix]
-    private static void OnHazardRespawn(HeroController __instance, IEnumerator __result)
+    private static IEnumerator OnHazardRespawn(IEnumerator __result, HeroController __instance)
     {
-        CurrentHazardCoro = __result;
+        // Simply calling StopCoroutine() doesn't seem to work, but luckily this mess does
+        IEnumerator Routine()
+        {
+            bool savestated = false;
+
+            void SavestateHook(SaveState _)
+            {
+                savestated = true;
+            }
+
+            SaveState.BeforeLoad += SavestateHook;
+
+            try
+            {
+                while (__result.MoveNext())
+                {
+                    if (savestated)
+                    {
+                        HeroController.instance.cState.hazardRespawning = false;
+                        HeroController.instance.rb2d.interpolation = RigidbodyInterpolation2D.Interpolate;
+                        HeroController.instance.FinishedEnteringScene(setHazardMarker: false);
+                        yield break;
+                    }
+                    yield return __result.Current;
+                }
+            }
+            finally
+            {
+                SaveState.BeforeLoad -= SavestateHook;
+            }
+        }
+
+        return Routine();
     }
 
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.Invulnerable))]

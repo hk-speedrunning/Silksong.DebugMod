@@ -336,9 +336,6 @@ public class SaveState
         //called here because this needs to be done here
         #region glitchfixes
         //TODO: Cleaner way to do this? Also get it to actually work
-        //prevent hazard respawning
-        if (DebugMod.CurrentHazardCoro != null)
-            HeroController.instance.StopCoroutine(DebugMod.CurrentHazardCoro);
         if (DebugMod.CurrentInvulnCoro != null)
             HeroController.instance.StopCoroutine(DebugMod.CurrentInvulnCoro);
         if (HeroController.instance.hazardRespawnRoutine != null)
@@ -354,7 +351,6 @@ public class SaveState
             HeroController.instance.cState.dead = false;
             HeroController.instance.cState.isFrostDeath = false;
         }
-        DebugMod.CurrentHazardCoro = null;
         DebugMod.CurrentInvulnCoro = null;
         DebugMod.CurrentDieCoro = null;
         DebugMod.CurrentPlayerDeadCoro = null;
