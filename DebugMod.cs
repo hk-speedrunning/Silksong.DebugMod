@@ -82,6 +82,8 @@ public partial class DebugMod : BaseUnityPlugin
     public static bool forcePaused;
     public static bool freeEquip;
 
+    public static bool Invincible => playerInvincible || noclip && settings.NoclipGivesInvincibility;
+
     public static readonly Dictionary<string, BindAction> bindActions = new();
     internal static readonly Dictionary<MethodInfo, BindAction> bindsByMethod = new();
     public static event Action<string, Binding?> bindUpdated;
@@ -463,7 +465,7 @@ public partial class DebugMod : BaseUnityPlugin
     [HarmonyPrefix]
     private static void OnTriggerEnter2D_Prefix(Collider2D collision)
     {
-        if (collision.gameObject.GetComponent<HeroController>() && playerInvincible)
+        if (collision.gameObject.GetComponent<HeroController>() && Invincible)
         {
             PlayerData.instance.isInvincible = false;
         }
@@ -473,7 +475,7 @@ public partial class DebugMod : BaseUnityPlugin
     [HarmonyPostfix]
     private static void OnTriggerEnter2D_Postfix()
     {
-        if (playerInvincible)
+        if (Invincible)
         {
             PlayerData.instance.isInvincible = true;
         }
@@ -495,12 +497,12 @@ public partial class DebugMod : BaseUnityPlugin
     [HarmonyPrefix]
     private static bool HeroController_TakeDamage(GameObject go, HazardType hazardType)
     {
-        if (playerInvincible)
+        if (Invincible)
         {
             PlayerData.instance.isInvincible = true;
         }
 
-        if (playerInvincible && !noclip && hazardType == HazardType.LAVA && go.name.Contains("Lava Box"))
+        if (Invincible && !noclip && hazardType == HazardType.LAVA && go.name.Contains("Lava Box"))
         {
             HeroController.instance.ShroomBounce();
             return false;
@@ -523,7 +525,7 @@ public partial class DebugMod : BaseUnityPlugin
     [HarmonyPrefix]
     private static bool HeroController_DoSpecialDamage()
     {
-        return !playerInvincible;
+        return !Invincible;
     }
 
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.CanBeBarnacleGrabbed))]
@@ -531,7 +533,7 @@ public partial class DebugMod : BaseUnityPlugin
     private static bool HeroController_CanBeBarnacleGrabbed(ref bool __result)
     {
         // This function does not check for invincibility, unlike other types of grabs
-        if (playerInvincible)
+        if (Invincible)
         {
             __result = false;
             return false;

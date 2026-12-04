@@ -24,6 +24,7 @@ public class Settings
     private bool saveStatePanelExpanded = false;
 
     private bool logUnityExceptions = true;
+    private bool noclipGivesInvincibility = true;
 
     private static ConfigEntry<float> noclipSpeedModifier;
     private static ConfigEntry<bool> altInfoPanel;
@@ -150,6 +151,16 @@ public class Settings
         set
         {
             logUnityExceptions = value;
+            DebugMod.SaveSettings();
+        }
+    }
+
+    public bool NoclipGivesInvincibility
+    {
+        get => noclipGivesInvincibility;
+        set
+        {
+            noclipGivesInvincibility = value;
             DebugMod.SaveSettings();
         }
     }

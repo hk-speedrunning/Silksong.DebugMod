@@ -55,7 +55,7 @@ public static partial class BindableFunctions
         DebugMod.playerInvincible = !DebugMod.playerInvincible;
         DebugMod.LogConsole("Invincibility set to " + DebugMod.playerInvincible.ToString().ToUpper());
 
-        PlayerData.instance.isInvincible = DebugMod.playerInvincible;
+        PlayerData.instance.isInvincible = DebugMod.Invincible;
     }
 
     [BindableMethod(name = "CHEATS_NOCLIP", category = "CATEGORY_CHEATS")]
@@ -73,6 +73,8 @@ public static partial class BindableFunctions
             DebugMod.LogConsole("Disabled noclip");
             DebugMod.RefKnight.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezePosition;
         }
+
+        PlayerData.instance.isInvincible = DebugMod.Invincible;
     }
 
     [BindableMethod(name = "CHEATS_TOGGLEHEROCOLLIDER", category = "CATEGORY_CHEATS")]

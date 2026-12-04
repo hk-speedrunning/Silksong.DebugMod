@@ -29,7 +29,7 @@ public class GUIController : MonoBehaviour
     private Size resolution;
     internal LanguageCode language;
     private bool benchwarpShifted;
-    
+
     internal static event Action<string> RebindTargetChanged;
     internal static string RebindTarget
     {
@@ -306,7 +306,7 @@ public class GUIController : MonoBehaviour
             }
         }
 
-        if (DebugMod.playerInvincible && PlayerData.instance != null)
+        if (DebugMod.Invincible && PlayerData.instance != null)
         {
             PlayerData.instance.isInvincible = true;
         }
@@ -400,7 +400,7 @@ public class GUIController : MonoBehaviour
             if (binding.IsDown(modifiers))
             {
                 // This makes sure atleast you can close the UI when the KeyBindLock is active.
-                // Im sure theres a better way to do this but idk. 
+                // Im sure theres a better way to do this but idk.
                 try
                 {
                     BindAction action;
