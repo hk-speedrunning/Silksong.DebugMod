@@ -60,7 +60,7 @@ public class KeybindDialog : CanvasDialog
 
         if (actions.Length > 1)
         {
-            titleText.Text = Localization.Get(actions[index].Name);
+            titleText.Text = actions[index].LocalizeName();
         }
         else
         {

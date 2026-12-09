@@ -1,3 +1,4 @@
+using DebugMod.Helpers;
 using System;
 using System.Reflection;
 
@@ -60,5 +61,17 @@ public class BindAction
         {
             ((Action)Action)();
         }
+    }
+
+    public string LocalizeName()
+    {
+        string localized = Localization.Get(Name);
+
+        if (TakesArgument)
+        {
+            localized = string.Format(Localization.Get("KEYBIND_HOLDFORMAT"), localized);
+        }
+
+        return localized;
     }
 }

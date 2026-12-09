@@ -144,6 +144,7 @@
     "ITEMS_SURGEONSKEY": "Surgeon's Key",
     "ITEMS_VAULTKEEPERSMELODY": "Vaultkeeper's Melody",
     "ITEMS_WHITEKEY": "White Key",
+    "KEYBIND_HOLDFORMAT": "{0} (Hold)",
     "KEYBIND_REBINDPROMPT": "Press a key...",
     "KEYBIND_UNBOUND": "Unbound",
     "KEYBINDDIALOG_TITLE": "Edit Keybind",

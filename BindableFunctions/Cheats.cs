@@ -79,7 +79,7 @@ public static partial class BindableFunctions
     }
 
     [BindableMethod(name = "CHEATS_NOCLIPSPEEDINCREASE", category = "CATEGORY_CHEATS")]
-    public static void NoclipSpeedIncrease() {}
+    public static void NoclipSpeedIncrease(KeybindEvent _) {}
 
     [BindableMethod(name = "CHEATS_TOGGLEHEROCOLLIDER", category = "CATEGORY_CHEATS")]
     public static void ToggleHeroCollider()
