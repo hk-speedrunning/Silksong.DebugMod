@@ -3,7 +3,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-namespace DebugMod;
+namespace DebugMod.Helpers;
 
 // Implementation of ModHooks via patches
 [HarmonyPatch]

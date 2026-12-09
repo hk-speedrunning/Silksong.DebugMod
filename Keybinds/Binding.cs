@@ -1,9 +1,8 @@
 using Newtonsoft.Json;
 using System;
 using UnityEngine;
-using UnityEngine.UI;
 
-namespace DebugMod;
+namespace DebugMod.Keybinds;
 
 [JsonConverter(typeof(BindingJsonConverter))]
 public readonly struct Binding : IEquatable<Binding>
@@ -20,7 +19,7 @@ public readonly struct Binding : IEquatable<Binding>
     public Binding(KeyCode key) : this(Modifier.None, key) {}
 
     public static implicit operator Binding(KeyCode key) => new(key);
-    
+
     #region Boilerplate
 
     public bool Equals(Binding other) => Modifiers == other.Modifiers && Key == other.Key;
@@ -29,7 +28,7 @@ public readonly struct Binding : IEquatable<Binding>
     public static bool operator ==(Binding left, Binding right) => left.Equals(right);
     public static bool operator !=(Binding left, Binding right) => !(left == right);
 
-    public bool IsDown() => IsDown(global::DebugMod.Modifiers.Held());
+    public bool IsDown() => IsDown(global::DebugMod.Keybinds.Modifiers.Held());
     public bool IsDown(Modifier modifiers) => Key != KeyCode.None && Input.GetKeyDown(Key) && modifiers.Without(Key) == Modifiers;
 
     // These keybinds can't be executed while a text field is focused, namely the command palette
@@ -54,16 +53,16 @@ public readonly struct Binding : IEquatable<Binding>
         if (Modifiers == Modifier.None) return Key.ToString();
         return string.Join("+", Modifiers.Active()) + "+" + Key;
     }
-    
+
     #endregion
-    
+
     #region Parsing
 
     private static Binding Parse(string value)
     {
         return TryParse(value, out Binding binding) ? binding : throw new ArgumentException($"Invalid binding '{value}'");
     }
-    
+
     private static bool TryParse(string value, out Binding binding)
     {
         binding = default;
@@ -82,7 +81,7 @@ public readonly struct Binding : IEquatable<Binding>
         binding = new Binding(modifiers, key);
         return true;
     }
-    
+
     private sealed class BindingJsonConverter : JsonConverter<Binding>
     {
         public override void WriteJson(JsonWriter writer, Binding value, JsonSerializer serializer)
@@ -100,6 +99,6 @@ public readonly struct Binding : IEquatable<Binding>
             };
         }
     }
-    
+
     #endregion
 }

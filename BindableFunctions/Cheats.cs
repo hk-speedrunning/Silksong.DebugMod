@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using DebugMod.Keybinds;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace DebugMod;

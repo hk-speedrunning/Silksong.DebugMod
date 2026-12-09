@@ -1,6 +1,7 @@
 using DebugMod.Helpers;
 using DebugMod.Hitbox;
 using DebugMod.Interop;
+using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
 using DebugMod.UI;

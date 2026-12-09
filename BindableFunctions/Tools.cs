@@ -1,4 +1,5 @@
 ﻿using DebugMod.Helpers;
+using DebugMod.Keybinds;
 using GlobalSettings;
 using System.Collections.Generic;
 

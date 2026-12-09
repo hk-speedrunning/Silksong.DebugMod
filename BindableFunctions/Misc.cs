@@ -1,4 +1,5 @@
 ﻿using DebugMod.Helpers;
+using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.UI;
 using HarmonyLib;

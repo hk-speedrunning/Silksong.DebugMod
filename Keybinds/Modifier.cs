@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace DebugMod;
+namespace DebugMod.Keybinds;
 
 [Flags]
 public enum Modifier

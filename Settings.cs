@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using DebugMod.Keybinds;
 using DebugMod.UI;
 using System.Collections.Generic;
 using System.Linq;

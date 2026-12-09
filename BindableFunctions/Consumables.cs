@@ -1,4 +1,6 @@
-﻿namespace DebugMod;
+﻿using DebugMod.Keybinds;
+
+namespace DebugMod;
 
 public static partial class BindableFunctions
 {

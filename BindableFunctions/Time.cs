@@ -1,4 +1,5 @@
-﻿using DebugMod.MonoBehaviours;
+﻿using DebugMod.Keybinds;
+using DebugMod.MonoBehaviours;
 using System;
 using System.Collections;
 using UnityEngine;

@@ -1,5 +1,6 @@
 using BepInEx;
 using DebugMod.Helpers;
+using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
 using DebugMod.UI;
@@ -137,13 +138,12 @@ public partial class DebugMod : BaseUnityPlugin
         harmony = new Harmony(Id);
         harmony.PatchAll();
 
-        PlayerDeathWatcher.Init();
-
         SceneManager.activeSceneChanged += LevelActivated;
         ModHooks.AfterSavegameLoadHook += LoadCharacter;
         ModHooks.NewGameHook += NewCharacter;
         ModHooks.BeforeSceneLoadHook += OnLevelUnload;
         ModHooks.TakeHealthHook += PlayerDamaged;
+        ModHooks.BeforePlayerDeadHook += PlayerDied;
         ModHooks.FinishedLoadingModsHook += OnFinishedLoadingMods;
 
         KeyBindLock = false;
@@ -188,9 +188,9 @@ public partial class DebugMod : BaseUnityPlugin
         ModHooks.NewGameHook -= NewCharacter;
         ModHooks.BeforeSceneLoadHook -= OnLevelUnload;
         ModHooks.TakeHealthHook -= PlayerDamaged;
+        ModHooks.BeforePlayerDeadHook -= PlayerDied;
         ModHooks.FinishedLoadingModsHook -= OnFinishedLoadingMods;
 
-        PlayerDeathWatcher.Unload();
         SceneWatcher.Unload();
         CocoonPreviewer.Unload();
         GUIController.Unload();
@@ -401,7 +401,6 @@ public partial class DebugMod : BaseUnityPlugin
         {
             _loadTime = Time.realtimeSinceStartup;
             LogConsole("New scene loaded: " + sceneName);
-            PlayerDeathWatcher.Reset();
             VisualMaskHelper.OnSceneChange(sceneTo);
         }
     }
@@ -411,6 +410,15 @@ public partial class DebugMod : BaseUnityPlugin
         _unloadTime = Time.realtimeSinceStartup;
 
         return toScene;
+    }
+
+    private void PlayerDied()
+    {
+        LogConsole("Hero death detected");
+        LogConsole($"\tGame playtime: {PlayerData.instance.playTime}");
+        LogConsole($"\tRespawn scene: {PlayerData.instance.respawnScene}");
+        LogConsole($"\tCocoon scene: {PlayerData.instance.HeroCorpseScene}");
+        LogConsole($"\tCocoon rosaries: {PlayerData.instance.HeroCorpseMoneyPool}");
     }
 
     public static string GetSceneName()

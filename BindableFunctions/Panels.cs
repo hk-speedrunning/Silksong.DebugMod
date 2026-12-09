@@ -1,4 +1,5 @@
-﻿using DebugMod.UI;
+﻿using DebugMod.Keybinds;
+using DebugMod.UI;
 using DebugMod.UI.CommandPalette;
 
 namespace DebugMod;

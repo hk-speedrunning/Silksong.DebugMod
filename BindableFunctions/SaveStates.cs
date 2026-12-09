@@ -1,4 +1,5 @@
-﻿using DebugMod.SaveStates;
+﻿using DebugMod.Keybinds;
+using DebugMod.SaveStates;
 using DebugMod.UI;
 
 namespace DebugMod;

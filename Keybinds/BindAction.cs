@@ -1,15 +1,7 @@
-﻿using System;
+using System;
 using System.Reflection;
 
-namespace DebugMod;
-
-[AttributeUsage(AttributeTargets.Method, Inherited = false)]
-public class BindableMethod : Attribute
-{
-    public string name;
-    public string category;
-    public bool allowLock = true;
-}
+namespace DebugMod.Keybinds;
 
 public class BindAction
 {
