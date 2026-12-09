@@ -128,6 +128,11 @@ public partial class DebugMod : BaseUnityPlugin
             settings.binds.Add("MODUI_TOGGLECOMMANDPALETTE", new Binding(Modifier.Ctrl, KeyCode.P));
         }
 
+        if (!settings.binds.ContainsKey("CHEATS_NOCLIPSPEEDINCREASE"))
+        {
+            settings.binds.Add("CHEATS_NOCLIPSPEEDINCREASE", new Binding(KeyCode.LeftShift));
+        }
+
         // Updates the config entries
         bindUpdated?.Invoke("MODUI_TOGGLEALLUI", settings.binds["MODUI_TOGGLEALLUI"]);
         bindUpdated?.Invoke("MODUI_TOGGLECOMMANDPALETTE", settings.binds["MODUI_TOGGLECOMMANDPALETTE"]);
@@ -622,6 +627,18 @@ public partial class DebugMod : BaseUnityPlugin
     /// </summary>
     [PublicAPI]
     public static void AddActionToKeyBindList(Action method, string name, string category, bool allowLock)
+    {
+        Log($"Adding new keybind: {name}");
+        BindAction action = new(name, category, allowLock, method);
+        bindActions.Add(action.Name, action);
+        bindsByMethod.Add(method.Method, action);
+    }
+
+    /// <summary>
+    /// Add an action to the keybinds list.
+    /// </summary>
+    [PublicAPI]
+    public static void AddActionToKeyBindList(Action<KeybindEvent> method, string name, string category, bool allowLock)
     {
         Log($"Adding new keybind: {name}");
         BindAction action = new(name, category, allowLock, method);

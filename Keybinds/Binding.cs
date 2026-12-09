@@ -30,6 +30,8 @@ public readonly struct Binding : IEquatable<Binding>
 
     public bool IsDown() => IsDown(global::DebugMod.Keybinds.Modifiers.Held());
     public bool IsDown(Modifier modifiers) => Key != KeyCode.None && Input.GetKeyDown(Key) && modifiers.Without(Key) == Modifiers;
+    public bool IsHeld() => IsHeld(global::DebugMod.Keybinds.Modifiers.Held());
+    public bool IsHeld(Modifier modifiers) => Key != KeyCode.None && Input.GetKey(Key) && modifiers.Without(Key) == Modifiers;
 
     // These keybinds can't be executed while a text field is focused, namely the command palette
     public bool IsCapturedByTextField()

@@ -1,6 +1,7 @@
 using DebugMod.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace DebugMod.Keybinds;
@@ -9,6 +10,8 @@ public static class KeybindManager
 {
     private static Binding? keyWarning;
     private static KeyCode pendingModifierKey;
+    private static List<(Binding, BindAction)> heldBinds = [];
+    private static List<BindAction> emulatedBinds = [];
 
     internal static event Action<string> RebindTargetChanged;
     internal static string RebindTarget
@@ -38,28 +41,40 @@ public static class KeybindManager
     {
         Modifier modifiers = Modifiers.Held();
 
+        foreach ((Binding binding, BindAction action) in heldBinds)
+        {
+            if (!binding.IsHeld(modifiers) && !emulatedBinds.Contains(action))
+            {
+                try
+                {
+                    action.Invoke(KeybindEvent.Release);
+                }
+                catch (Exception e)
+                {
+                    DebugMod.LogError("Error running keybind method " + action.Name + ":\n" + e);
+                }
+            }
+        }
+
+        heldBinds = heldBinds.Where(pair => pair.Item1.IsHeld(modifiers)).ToList();
+
         foreach ((string bindName, Binding binding) in DebugMod.settings.binds)
         {
             if (bindName == RebindTarget) continue;
             if (textInputActive && binding.IsCapturedByTextField()) continue;
 
-            if (binding.IsDown(modifiers))
+            if (!DebugMod.bindActions.TryGetValue(bindName, out BindAction action)) continue;
+            if (DebugMod.KeyBindLock && action.AllowLock) continue;
+
+            bool wasHeld = heldBinds.Contains((binding, action));
+
+            if (!wasHeld && binding.IsDown(modifiers))
             {
-                // This makes sure atleast you can close the UI when the KeyBindLock is active.
-                // Im sure theres a better way to do this but idk.
+                heldBinds.Add((binding, action));
+
                 try
                 {
-                    BindAction action;
-
-                    if (DebugMod.bindActions.TryGetValue(bindName, out action))
-                    {
-                        //run if not locked or locked but bind doesnt allow locks
-                        if (!DebugMod.KeyBindLock || DebugMod.KeyBindLock && !action.AllowLock)
-                        {
-                            action.Action.Invoke();
-                        }
-                    }
-
+                    action.Invoke(KeybindEvent.Press);
                 }
                 catch (Exception e)
                 {
@@ -74,11 +89,37 @@ public static class KeybindManager
         }
     }
 
+    internal static void EmulatePress(string bindName)
+    {
+        if (DebugMod.bindActions.TryGetValue(bindName, out BindAction action))
+        {
+            emulatedBinds.Add(action);
+            action.Invoke(KeybindEvent.Press);
+        }
+    }
+
+    internal static void EmulateRelease(string bindName)
+    {
+        if (DebugMod.bindActions.TryGetValue(bindName, out BindAction action))
+        {
+            emulatedBinds.Remove(action);
+            action.Invoke(KeybindEvent.Release);
+        }
+    }
+
+    internal static bool IsHeld(string bindName)
+    {
+        return heldBinds.Any(pair => pair.Item2.Name == bindName)
+            || emulatedBinds.Any(action => action.Name == bindName);
+    }
+
     internal static void StartRebind(string bindName)
     {
         RebindTarget = bindName;
         pendingModifierKey = KeyCode.None;
         keyWarning = null;
+
+        heldBinds = heldBinds.Where(pair => pair.Item2.Name != bindName).ToList();
     }
 
     internal static void CancelRebind(string bindName)

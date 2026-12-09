@@ -78,6 +78,9 @@ public static partial class BindableFunctions
         PlayerData.instance.isInvincible = DebugMod.Invincible;
     }
 
+    [BindableMethod(name = "CHEATS_NOCLIPSPEEDINCREASE", category = "CATEGORY_CHEATS")]
+    public static void NoclipSpeedIncrease() {}
+
     [BindableMethod(name = "CHEATS_TOGGLEHEROCOLLIDER", category = "CATEGORY_CHEATS")]
     public static void ToggleHeroCollider()
     {

@@ -288,7 +288,7 @@ public class GUIController : MonoBehaviour
         if (DebugMod.noclip)
         {
             Vector3 offset = Vector3.zero;
-            float baseSpeed = Input.GetKey(KeyCode.LeftShift) ? 40f : 20f;
+            float baseSpeed = KeybindManager.IsHeld("CHEATS_NOCLIPSPEEDINCREASE") ? 40f : 20f;
             float distance = baseSpeed * DebugMod.settings.NoClipSpeedModifier * Time.deltaTime;
 
             if (DebugMod.IH.inputActions.Left.IsPressed)

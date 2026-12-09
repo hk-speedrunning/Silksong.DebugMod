@@ -12,19 +12,19 @@ public static class CommandPaletteCommands
     public static void Initialize()
     {
         CommandPaletteRegistry registry = DebugMod.CommandPaletteRegistry;
-        
+
         foreach (var category in DebugMod.bindActions.Values.GroupBy(action => action.Category))
         {
             registry.RegisterSubmenu(
                 () => Localization.Get(category.Key),
-                () => category.Select(action => new CommandPaletteItem.ActionItem(() => Localization.Get(action.Name), action.Action))
+                () => category.Select(action => new CommandPaletteItem.ActionItem(() => Localization.Get(action.Name), action.Invoke))
             );
         }
-        
+
         registry.RegisterSubmenu(() => Localization.Get("COMMANDPALETTE_SAVESTATE_FILES"), FileSavestates);
         registry.RegisterSubmenu(() => Localization.Get("COMMANDPALETTE_WARP"), TeleportPoints);
     }
-    
+
     #region Teleport
 
     private static readonly Lazy<Dictionary<string, List<string>>> scenesByArea =
@@ -51,16 +51,16 @@ public static class CommandPaletteCommands
     {
         if (UIManager.instance.uiState.ToString() == "PAUSED")
             yield return GameManager.instance.PauseGameToggle(false);
-        
+
         GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo
         {
             SceneName = scene,
             EntryGateName = gate,
         });
     }
-    
+
     #endregion
-    
+
     #region Savestates
 
     private static IEnumerable<CommandPaletteItem> FileSavestates()
@@ -75,6 +75,6 @@ public static class CommandPaletteCommands
             });
         }
     }
-    
+
     #endregion
 }

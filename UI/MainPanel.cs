@@ -919,8 +919,8 @@ public class MainPanel : CanvasPanel
 
                 CanvasButton run = builder.AppendSquare(new CanvasButton("Run"));
                 run.ImageOnly(UICommon.images["IconRun"]);
-                run.OnClicked += action.Action;
-                continue;
+                run.OnClicked += () => KeybindManager.EmulatePress(action.Name);
+                run.OnReleased += () => KeybindManager.EmulateRelease(action.Name);
 
                 void UpdateKeycodeText(string name)
                 {

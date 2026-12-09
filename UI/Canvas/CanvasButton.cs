@@ -29,6 +29,7 @@ public class CanvasButton : CanvasImage
     }
 
     private CanvasText text;
+    private bool buttonHeld;
     private bool toggled;
     private bool useHoverBorder = true;
 
@@ -48,6 +49,7 @@ public class CanvasButton : CanvasImage
     }
 
     public event Action OnClicked;
+    public event Action OnReleased;
 
     public Func<bool> ShowHoverBorder { get; set; } = () => true;
 
@@ -135,7 +137,17 @@ public class CanvasButton : CanvasImage
         {
             if (IsMouseOver()) // Event system does not consider the clip rect
             {
+                buttonHeld = true;
                 OnClicked?.Invoke();
+            }
+        });
+
+        AddEventTrigger(EventTriggerType.PointerUp, _ =>
+        {
+            if (buttonHeld)
+            {
+                buttonHeld = false;
+                OnReleased?.Invoke();
             }
         });
 
