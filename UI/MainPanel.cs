@@ -120,12 +120,13 @@ public class MainPanel : CanvasPanel
             BindableFunctions.TimescaleDown,
             BindableFunctions.TimescaleReset
         );
-        AppendRow(1, 1);
+        AppendRow(1, 1, 1);
         AppendToggleControl("TIME_FREEZEGAME", () => TimeScale.Frozen, BindableFunctions.PauseGameNoUI);
-        AppendBasicControl("TIME_ADVANCEFRAME", BindableFunctions.AdvanceFrame);
-        AppendRow(1, 1);
         AppendToggleControl("TIME_FORCEPAUSE", () =>
             DebugMod.forcePaused && GameManager.instance.isPaused, BindableFunctions.ForcePause);
+        AppendHoldControl("TIME_FASTFORWARD", () => !Mathf.Approximately(TimeScale.FastForwardScale, 1f), BindableFunctions.FastForward);
+        AppendRow(1, 1);
+        AppendBasicControl("TIME_ADVANCEFRAME", BindableFunctions.AdvanceFrame);
         AppendBasicControl("TIME_RESETFRAMECOUNTER", BindableFunctions.ResetFrameCounter);
 
         AppendSectionHeader("CATEGORY_VISUAL");
@@ -1133,13 +1134,60 @@ public class MainPanel : CanvasPanel
 
     private CanvasPanel AppendBasicControl(string name, Action effect) => AppendButtonControl(name, effect, null);
 
-    // TODO: replace this with checkbox
     private CanvasPanel AppendToggleControl(string name, Func<bool> getter, Action effect)
     {
         return AppendButtonControl(name, effect, button =>
         {
             button.Toggled = getter();
         });
+    }
+
+    private CanvasPanel AppendHoldControl(string name, Func<bool> getter, Action<KeybindEvent> effect)
+    {
+        currentRow ??= AppendRow(1);
+
+        CanvasPanel controlPanel = AppendRowElement(name);
+
+        PanelBuilder control = new(controlPanel);
+        control.Horizontal = true;
+
+        CanvasButton button = control.AppendFlex(new CanvasButton("Button"));
+        button.Text.Text = Localization.Get(name);
+
+        button.OnClicked += () =>
+        {
+            try
+            {
+                effect(KeybindEvent.Press);
+            }
+            catch (Exception e)
+            {
+                DebugMod.LogError($"Error clicking button {button.GetQualifiedName()}: {e}");
+            }
+        };
+
+        button.OnReleased += () =>
+        {
+            try
+            {
+                effect(KeybindEvent.Release);
+            }
+            catch (Exception e)
+            {
+                DebugMod.LogError($"Error releasing button {button.GetQualifiedName()}: {e}");
+            }
+        };
+
+        button.OnUpdate += () => button.Toggled = getter();
+
+        if (DebugMod.bindsByMethod.TryGetValue(effect.Method, out BindAction action))
+        {
+            UICommon.AppendKeybindButton(control, action);
+        }
+
+        control.Build();
+
+        return controlPanel;
     }
 
     private CanvasPanel AppendNumericControl(string name, Func<float> getter, float defaultValue, Action<float> setter, Action increase,
