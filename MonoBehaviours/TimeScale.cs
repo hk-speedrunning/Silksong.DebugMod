@@ -18,12 +18,13 @@ public static class TimeScale
 {
     static TimeManager.TimeControlInstance tFreeze = new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
     static TimeManager.TimeControlInstance tScale = new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
+    static TimeManager.TimeControlInstance tFastForward = new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
     static readonly object debugModFreezeOwner = new();
     static readonly HashSet<object> freezeOwners = [];
-    static float CustomTimeScaleIncludingFreeze => CustomTimeScale * tFreeze.TimeScale;
+    static float TimeScaleMultiplier => tFreeze.TimeScale * tScale.TimeScale * tFastForward.TimeScale;
 
     /// <summary>Sets a custom time scale multiplier for the game. This is relative to the game's existing,
-    /// time scale, which means it scales the time of all gameplay, rather than setting <c>Time.timeScale</c> directly. 
+    /// time scale, which means it scales the time of all gameplay, rather than setting <c>Time.timeScale</c> directly.
     /// Note: use <c>TimeScale.Frozen</c> for freezing/unfreezing</summary>
     public static float CustomTimeScale
     {
@@ -40,8 +41,6 @@ public static class TimeScale
             CheckHookRequirement();
         }
     }
-    static bool IsScalingTime => Mathf.Approximately(CustomTimeScaleIncludingFreeze, 1f) == false;
-    static bool IsUsingSpedUpTime => CustomTimeScaleIncludingFreeze > 1f;
 
     /// <summary>Will freeze time in the game, independently of any other time scale settings</summary>
     public static bool Frozen
@@ -49,6 +48,20 @@ public static class TimeScale
         get => freezeOwners.Contains(debugModFreezeOwner);
         set => VoteFreeze(debugModFreezeOwner, value);
     }
+
+    public static float FastForwardScale
+    {
+        get => tFastForward.timeScale;
+        set
+        {
+            if (Mathf.Approximately(value, FastForwardScale) || value < 0f) return;
+            tFastForward.TimeScale = value;
+            CheckHookRequirement();
+        }
+    }
+
+    static bool IsScalingTime => Mathf.Approximately(TimeScaleMultiplier, 1f) == false;
+    static bool IsUsingSpedUpTime => TimeScaleMultiplier > 1f;
 
     public static void VoteFreeze(object owner, bool frozen)
     {
@@ -80,24 +93,27 @@ public static class TimeScale
         freezeOwners.Clear();
         tFreeze?.TimeScale = 1f;
         tScale?.TimeScale = 1f;
+        tFastForward?.TimeScale = 1f;
     }
 
     internal static void Initialize()
     {
         tFreeze ??= new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
         tScale ??= new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
+        tFastForward ??= new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
     }
 
     internal static void Release()
     {
         tFreeze?.Release();
         tScale?.Release();
+        tFastForward?.Release();
 
         UnhookFreezeCoroutines();
     }
 
     // We keep one additional scalar on TimeManager, which is well-designed & manages multiplicative scaling for us :)
-    
+
     // On later patches (at least <=1.0.30000) TimeManager.UpdateTimeScale checks for IsCheatsEnabled;
     // we replace with our own method to shortcut this check when necessary.
     [HarmonyILManipulator]
@@ -172,7 +188,7 @@ public static class TimeScale
             x => x.MatchCall<Time>("get_unscaledDeltaTime")
         );
 
-        cursor.EmitDelegate<Func<float>>(() => CustomTimeScaleIncludingFreeze);
+        cursor.EmitDelegate<Func<float>>(() => TimeScaleMultiplier);
 
         cursor.Emit(OpCodes.Mul);
     }

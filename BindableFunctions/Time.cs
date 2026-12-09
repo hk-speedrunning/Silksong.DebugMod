@@ -19,6 +19,19 @@ public static partial class BindableFunctions
     [BindableMethod(name = "TIME_RESETTIMESCALE", category = "CATEGORY_TIME")]
     public static void TimescaleReset() => TimeScale.CustomTimeScale = 1f;
 
+    [BindableMethod(name = "TIME_FASTFORWARD", category = "CATEGORY_TIME")]
+    public static void FastForward(KeybindEvent keybindEvent)
+    {
+        if (keybindEvent == KeybindEvent.Press)
+        {
+            TimeScale.FastForwardScale = DebugMod.settings.FastForwardMultiplier;
+        }
+        else if (keybindEvent == KeybindEvent.Release)
+        {
+            TimeScale.FastForwardScale = 1f;
+        }
+    }
+
     [BindableMethod(name = "TIME_FREEZEGAME", category = "CATEGORY_TIME")]
     public static void PauseGameNoUI()
     {

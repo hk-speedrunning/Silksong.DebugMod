@@ -30,6 +30,7 @@ public class Settings
     private static ConfigEntry<float> noclipSpeedModifier;
     private static ConfigEntry<bool> altInfoPanel;
     private static ConfigEntry<bool> expandedInfoPanel;
+    private static ConfigEntry<float> fastForwardMultiplier;
 
     private static ConfigEntry<bool> disableBossHpBars;
 
@@ -196,6 +197,16 @@ public class Settings
         }
     }
 
+    public float FastForwardMultiplier
+    {
+        get => fastForwardMultiplier.Value;
+        set
+        {
+            fastForwardMultiplier.Value = value;
+            DebugMod.SaveSettings();
+        }
+    }
+
     public bool DisableBossHpBars
     {
         get => disableBossHpBars.Value;
@@ -266,6 +277,13 @@ public class Settings
             InfoPanel.Instance.Destroy();
             InfoPanel.BuildPanel();
         };
+
+        fastForwardMultiplier = config.Bind(
+            "General",
+            "Fast-Forward Multiplier",
+            4f,
+            "The time scale used when fast-forward is active."
+        );
 
         disableBossHpBars = config.Bind(
             "Visual",
