@@ -903,11 +903,11 @@ public class MainPanel : CanvasPanel
                 keycode.Alignment = TextAnchor.MiddleLeft;
                 keycode.Text = KeybindDialog.GetKeycodeText(action.Name);
                 DebugMod.bindUpdated += (name, _) => UpdateKeycodeText(name);
-                GUIController.RebindTargetChanged += UpdateKeycodeText;
+                KeybindManager.RebindTargetChanged += UpdateKeycodeText;
 
                 CanvasButton edit = builder.AppendSquare(new CanvasButton("Edit"));
                 edit.ImageOnly(UICommon.images["IconDotCircled"]);
-                edit.OnClicked += () => GUIController.StartRebind(action.Name);
+                edit.OnClicked += () => KeybindManager.StartRebind(action.Name);
 
                 builder.AppendPadding(UICommon.Margin);
 

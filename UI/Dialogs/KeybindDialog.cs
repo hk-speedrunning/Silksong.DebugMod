@@ -78,7 +78,7 @@ public class KeybindDialog : CanvasDialog
 
         CanvasButton editButton = row.AppendSquare(new CanvasButton("Edit"));
         editButton.ImageOnly(UICommon.images["IconDotCircled"]);
-        editButton.OnClicked += () => GUIController.StartRebind(actions[index].Name);
+        editButton.OnClicked += () => KeybindManager.StartRebind(actions[index].Name);
 
         CanvasButton clearButton = row.AppendSquare(new CanvasButton("Clear"));
         clearButton.ImageOnly(UICommon.images["IconX"]);
@@ -90,7 +90,7 @@ public class KeybindDialog : CanvasDialog
 
     public static string GetKeycodeText(string action)
     {
-        if (GUIController.RebindTarget == action)
+        if (KeybindManager.RebindTarget == action)
         {
             return Localization.Get("KEYBIND_REBINDPROMPT");
         }

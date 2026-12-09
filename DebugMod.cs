@@ -258,7 +258,7 @@ public partial class DebugMod : BaseUnityPlugin
         else
         {
             settings.binds.Remove(name);
-            GUIController.CancelRebind(name);
+            KeybindManager.CancelRebind(name);
         }
         SaveSettings();
         bindUpdated?.Invoke(name, binding);
