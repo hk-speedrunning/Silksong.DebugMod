@@ -17,7 +17,8 @@ public static class CommandPaletteCommands
         {
             registry.RegisterSubmenu(
                 () => Localization.Get(category.Key),
-                () => category.Select(action => new CommandPaletteItem.ActionItem(action.LocalizeName, action.Invoke))
+                () => category.Where(action => !action.IsHeld)
+                    .Select(action => new CommandPaletteItem.ActionItem(action.LocalizeName, action.Invoke))
             );
         }
 
