@@ -172,10 +172,7 @@ public static class RoomSpecific
 
             if (phase == 4)
             {
-                // Dancers will swap their places during the phase, so the surviving dancer
-                // could end up on either side even if you always target the same dancer at the start
-                string dancerToKill = Random.value < 0.5f ? "Dancer A" : "Dancer B";
-                fsm.FsmVariables.GetFsmGameObject("Stunned Dancer").Value = GameObject.Find(dancerToKill);
+                fsm.FsmVariables.GetFsmGameObject("Stunned Dancer").Value = GameObject.Find("Dancer B");
             }
         });
 
