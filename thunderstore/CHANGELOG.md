@@ -1,5 +1,22 @@
 ## Changelog
 
+### v1.2.2
+
+- Fixed crashes in Sea of Sorrow (>=1.1.33339)
+- Savestate on Death now persists across restarts.
+- Noclip now gives invulnerability by default.
+- Fast-Forward button added to Time section; this increases speed only when the button is held.
+- Fixed an issue causing accidental activations when clicking between tab headers on the Main Panel.
+- Savestate fixes:
+	- Remaining Flea Brew time is now stored in savestates.
+	- Loading while dying to frost no longer continues freezing.
+	- Hazard respawning in a load should now be less jarring.
+	- Removed randomness when loading Cogwork Dancers' final phase.
+- Settings changes:
+	- Fast-forward multiplier added.
+	- Added a toggle to disable the new Boss HP bars.
+	- Savestate Numpad Keys toggle re-added due to user feedback on the combined behaviour.
+
 ### v1.2.1
 
 - Fixed an issue causing the Command Palette to not be usable on early patches.
