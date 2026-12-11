@@ -3,6 +3,8 @@ using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.UI;
 using HarmonyLib;
+using System.Collections;
+using System.Reflection;
 using UnityEngine;
 
 namespace DebugMod;
@@ -82,13 +84,22 @@ public static partial class BindableFunctions
             DebugMod.LogConsole("Attempting self damage");
         }
     }
+    
+    private static readonly MethodInfo hcDieOrig = typeof(HeroController).GetMethod("Die", BindingFlags.NonPublic | BindingFlags.Instance)!;
+    private static readonly bool hcDieTakesBool = hcDieOrig.GetParameters()[1].ParameterType == typeof(bool);
+    
+    private static void HcDie()
+    {
+        IEnumerator coro = (IEnumerator)hcDieOrig.Invoke(HeroController.instance, [false, hcDieTakesBool ? false : 0]);
+        HeroController.instance.StartCoroutine(coro);
+    }
 
     [BindableMethod(name = "MISC_KILLSELF", category = "CATEGORY_MISC")]
     public static void KillSelf()
     {
         if (!HeroController.instance.cState.dead && !HeroController.instance.cState.transitioning)
         {
-            HeroController.instance.StartCoroutine(HeroController.instance.Die(false, false));
+            HcDie();
             DebugMod.LogConsole("Killed player");
         }
     }

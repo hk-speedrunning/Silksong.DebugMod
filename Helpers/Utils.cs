@@ -1,6 +1,7 @@
 using HutongGames.PlayMaker;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -91,5 +92,12 @@ internal static class Utils
     internal static T? GetFirstActionOrDefault<T>(this FsmState state) where T : FsmStateAction
     {
         return state.Actions.FirstOrDefault(act => act is T) as T;
+    }
+
+    private static readonly FieldInfo mapCacheSceneNameField = typeof(GameMap.ZoneInfo.MapCache).GetField("sceneName") ??
+                                                               typeof(GameMap.ZoneInfo.MapCache).GetField("SceneName");
+    extension(GameMap.ZoneInfo.MapCache mapCache)
+    {
+        public string SafeSceneName => (string)mapCacheSceneNameField.GetValue(mapCache);
     }
 }

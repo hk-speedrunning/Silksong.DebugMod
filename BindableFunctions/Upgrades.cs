@@ -1,4 +1,5 @@
-﻿using DebugMod.Keybinds;
+using DebugMod.Keybinds;
+using DebugMod.Helpers;
 
 namespace DebugMod;
 
@@ -209,7 +210,7 @@ public static partial class BindableFunctions
             {
                 foreach (GameMap.ZoneInfo.MapCache cache in parent.Maps)
                 {
-                    string sceneName = cache.sceneName;
+                    string sceneName = cache.SafeSceneName;
                     if (!string.IsNullOrEmpty(sceneName))
                     {
                         PlayerData.instance.scenesVisited.Add(sceneName);
