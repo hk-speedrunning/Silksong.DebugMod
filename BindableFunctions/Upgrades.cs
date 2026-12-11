@@ -209,7 +209,7 @@ public static partial class BindableFunctions
             {
                 foreach (GameMap.ZoneInfo.MapCache cache in parent.Maps)
                 {
-                    string sceneName = cache.sceneName;
+                    string sceneName = cache.SceneName;
                     if (!string.IsNullOrEmpty(sceneName))
                     {
                         PlayerData.instance.scenesVisited.Add(sceneName);

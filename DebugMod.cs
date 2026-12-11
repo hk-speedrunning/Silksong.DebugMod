@@ -359,7 +359,7 @@ public partial class DebugMod : BaseUnityPlugin
         CurrentPlayerDeadCoro = __result;
     }
 
-    [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die), typeof(bool), typeof(bool))]
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die), typeof(bool), typeof(HeroController.DeathTypes))]
     [HarmonyPostfix]
     private static void OnDie(IEnumerator __result)
     {

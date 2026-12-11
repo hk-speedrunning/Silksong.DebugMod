@@ -88,7 +88,7 @@ public static partial class BindableFunctions
     {
         if (!HeroController.instance.cState.dead && !HeroController.instance.cState.transitioning)
         {
-            HeroController.instance.StartCoroutine(HeroController.instance.Die(false, false));
+            HeroController.instance.StartCoroutine(HeroController.instance.Die(false, HeroController.DeathTypes.Normal));
             DebugMod.LogConsole("Killed player");
         }
     }
