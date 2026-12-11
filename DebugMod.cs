@@ -53,6 +53,8 @@ public partial class DebugMod : BaseUnityPlugin
     public static DebugMod instance;
     private Harmony harmony;
 
+    public static readonly string GameVersion = Constants.GetConstantValue<string>("GAME_VERSION");
+
     public static Settings settings { get; set; } = new Settings();
     private static bool settingsLoaded;
 
@@ -393,7 +395,7 @@ public partial class DebugMod : BaseUnityPlugin
         if (_loadingChar)
         {
             string playtime = TimeSpan.FromSeconds(PlayerData.instance.playTime).ToString(@"hh\:mm\:ss");
-            LogConsole($"DebugMod {Version} on Silksong {Constants.GetConstantValue<string>("GAME_VERSION")}");
+            LogConsole($"DebugMod {Version} on Silksong {GameVersion}");
             LogConsole($"\tSave slot: {PlayerData.instance.profileID}");
             LogConsole($"\tProfile playtime: {playtime}");
             LogConsole($"\tCompletion: {PlayerData.instance.completionPercentage}%");
