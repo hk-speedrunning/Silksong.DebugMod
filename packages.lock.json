@@ -42,9 +42,9 @@
       },
       "Silksong.GameLibs": {
         "type": "Direct",
-        "requested": "[*-*, )",
-        "resolved": "1.2.0-silksong1.0.30000",
-        "contentHash": "2JPRsmFO5dBwLeIHA3kLlEYtu4BQ0Swdp3E4+J35IQGEujW3npMPot83BvY9wd3N7/Ycy2IfWilWC7fx6Sa3bg=="
+        "requested": "[1.2.0-silksong1.1.33339, )",
+        "resolved": "1.2.0-silksong1.1.33339",
+        "contentHash": "mgoSlRO4Tsd622xwqGG/NapeSpVV+I3Fs2AwGuslqu8otZuUdhqFygrc/eZqRboGnBsM0+ApxqHi5ldT821yIg=="
       },
       "Silksong.I18N": {
         "type": "Direct",

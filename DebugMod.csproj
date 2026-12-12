@@ -31,7 +31,10 @@
     <RepositoryUrl>https://github.com/hk-speedrunning/Silksong.DebugMod</RepositoryUrl>
 
     <NeutralLanguage>EN</NeutralLanguage>
-    
+
+		<!-- Set a GameVersion if none is set -->
+		<!-- There should be _no_ compile-time differences; we should default to latest as often as possible. -->
+		<GameVersion Condition="'$(GameVersion)' == ''">1.1.33339</GameVersion>
   </PropertyGroup>
 
 
@@ -50,7 +53,7 @@
     <PackageReference Include="Hamunii.BepInEx.AutoPlugin" Version="2.1.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.27.0" PrivateAssets="all" />
     <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" IncludeAssets="compile" />
-    <PackageReference Include="Silksong.GameLibs" Version="*-*" PrivateAssets="all" />
+    <PackageReference Include="Silksong.GameLibs" Version="1.2.0-silksong$(GameVersion)" PrivateAssets="all" />
     <PackageReference Include="Silksong.I18N" Version="1.1.1" />
   </ItemGroup>
 
