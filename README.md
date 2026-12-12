@@ -64,7 +64,7 @@ For any questions or bug reports, please join the [Modding Discord](https://disc
 DebugMod is distributed on [Thunderstore](https://thunderstore.io/c/hollow-knight-silksong/p/hk_speedrunning/DebugMod/) so any compatible installer can install it.
 We recommend [Cogfly](https://ambershadow.dev/cogfly/download), where you can search for DebugMod and install it directly to a profile & launch.
 
-Other compatible installers include [Gale](https://github.com/Kesomannen/gale/releases/latest), [r2modman](https://r2modman.com/download-latest) & [Thunderstore](https://get.thunderstore.io) (Overwolf).
+Other compatible installers include [Gale](https://github.com/Kesomannen/gale/releases/latest), [r2modman](https://github.com/ebkr/r2modmanPlus/releases/latest) & [Thunderstore](https://get.thunderstore.io) (Overwolf).
 
 ### Manual Installation 
 
