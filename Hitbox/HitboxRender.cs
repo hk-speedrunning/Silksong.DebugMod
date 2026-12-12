@@ -41,7 +41,7 @@ public class HitboxRender : MonoBehaviour
     private readonly Dictionary<Collider2D, HitboxType> colliders = [];
 
     public static float LineWidth => Math.Max(0.7f, Screen.width / 960f * GameCameras.instance.tk2dCam.ZoomFactor);
-    
+
     public static HitboxRender Instance { get; private set; }
 
     private void Start()
@@ -163,7 +163,7 @@ public class HitboxRender : MonoBehaviour
                 colliders.Remove(key);
                 continue;
             }
-            
+
             HitboxType value = colliders[key];
             if (value == HitboxType.Terrain || value == HitboxType.NonSliderTerrain)
             {
@@ -187,7 +187,7 @@ public class HitboxRender : MonoBehaviour
         {
             var pair = array[i];
             if (pair.Key.gameObject.layer == (int)PhysLayers.IGNORE_RAYCAST) continue;
-            
+
             DrawHitbox(camera, pair.Key, pair.Value, lineWidth);
         }
     }
@@ -294,37 +294,4 @@ public class HitboxRender : MonoBehaviour
             Drawing.DrawLine(pointA, pointB, hitboxType.Color, lineWidth, true);
         }
     }
-}
-
-[HarmonyPatch]
-public static class HitboxPatches
-{
-    [HarmonyPatch(typeof(DamageHero), nameof(DamageHero.OnEnable))]
-    [HarmonyPrefix]
-    public static void DamageHeroEnabled(DamageHero __instance)
-    {
-        if (!HitboxRender.Instance) return;
-        HitboxRender.Instance.UpdateHitbox(__instance.gameObject);
-    }
-
-    // tk2d adds colliders at runtime once a sprite frame has collision data
-    [HarmonyPatch(typeof(tk2dBaseSprite), nameof(tk2dBaseSprite.UpdateCollider))]
-    [HarmonyPatch(typeof(tk2dBaseSprite), nameof(tk2dBaseSprite.CreateCollider))]
-    [HarmonyPrefix]
-    public static void Tk2DColliderPrefix(tk2dBaseSprite __instance, out int __state)
-    {
-        __state = Tk2DColliderCount(__instance);
-    }
-
-    [HarmonyPatch(typeof(tk2dBaseSprite), nameof(tk2dBaseSprite.UpdateCollider))]
-    [HarmonyPatch(typeof(tk2dBaseSprite), nameof(tk2dBaseSprite.CreateCollider))]
-    [HarmonyPostfix]
-    public static void Tk2DColliderPostfix(tk2dBaseSprite __instance, int __state)
-    {
-        if (!HitboxRender.Instance || Tk2DColliderCount(__instance) == __state) return;
-        HitboxRender.Instance.UpdateHitbox(__instance.gameObject);
-    }
-
-    private static int Tk2DColliderCount(tk2dBaseSprite sprite) =>
-        (sprite.boxCollider2D ? 1 : 0) + sprite.polygonCollider2D.Count(c => c) + sprite.edgeCollider2D.Count(c => c);
 }

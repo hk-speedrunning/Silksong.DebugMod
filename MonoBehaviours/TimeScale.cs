@@ -13,7 +13,6 @@ using UnityEngine;
 
 namespace DebugMod.MonoBehaviours;
 
-[HarmonyPatch]
 public static class TimeScale
 {
     static TimeManager.TimeControlInstance tFreeze = new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
@@ -61,7 +60,7 @@ public static class TimeScale
     }
 
     static bool IsScalingTime => Mathf.Approximately(TimeScaleMultiplier, 1f) == false;
-    static bool IsUsingSpedUpTime => TimeScaleMultiplier > 1f;
+    internal static bool IsUsingSpedUpTime => TimeScaleMultiplier > 1f;
 
     public static void VoteFreeze(object owner, bool frozen)
     {
@@ -113,26 +112,6 @@ public static class TimeScale
     }
 
     // We keep one additional scalar on TimeManager, which is well-designed & manages multiplicative scaling for us :)
-
-    // On later patches (at least <=1.0.30000) TimeManager.UpdateTimeScale checks for IsCheatsEnabled;
-    // we replace with our own method to shortcut this check when necessary.
-    [HarmonyILManipulator]
-    [HarmonyPatch(typeof(TimeManager), "UpdateTimeScale")]
-    public static void UpdateTimeScaleILHook(ILContext il)
-    {
-        ILCursor cursor = new(il);
-        if (!cursor.TryGotoNext(inst =>
-                inst.OpCode == OpCodes.Call
-                && ((MethodReference)inst.Operand).FullName.Contains("CheatManager::get_IsCheatsEnabled")
-            ))
-        {
-            DebugMod.LogDebug("Cheats check not present; skipping UpdateTimeScale patch");
-            return;
-        }
-
-        cursor.Remove();
-        cursor.EmitDelegate(() => IsUsingSpedUpTime || CheatManager.IsCheatsEnabled);
-    }
 
     // FreezeMoment and SetTimeScale (with duration) does not take time scale into account,
     // so this will force those method to scale unscaledDeltaTime
@@ -192,5 +171,4 @@ public static class TimeScale
 
         cursor.Emit(OpCodes.Mul);
     }
-
 }

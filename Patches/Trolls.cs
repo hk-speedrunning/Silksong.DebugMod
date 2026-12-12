@@ -1,4 +1,5 @@
-﻿using DebugMod.UI;
+using DebugMod.MonoBehaviours;
+using DebugMod.UI;
 using HarmonyLib;
 using Steamworks;
 using System;
@@ -6,10 +7,10 @@ using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace DebugMod.Helpers;
+namespace DebugMod.Patches;
 
 [HarmonyPatch]
-internal static class Trolls
+public static partial class BasePatches
 {
     private static bool? rosaryRocksTroll;
 
@@ -76,7 +77,7 @@ internal static class Trolls
         }
     }
 
-    public static void OnResourcesLoaded()
+    internal static void OnResourcesLoaded()
     {
         DateTime time = DateTime.Now;
 
@@ -91,4 +92,3 @@ internal static class Trolls
         }
     }
 }
-

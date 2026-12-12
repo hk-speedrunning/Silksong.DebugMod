@@ -14,7 +14,6 @@ using Random = UnityEngine.Random;
 
 namespace DebugMod.SaveStates;
 
-[HarmonyPatch]
 public static class RoomSpecific
 {
     #region roomspecifics
@@ -294,24 +293,6 @@ public static class RoomSpecific
         {
             StartBattle();
         }
-    }
-
-    [HarmonyPatch(typeof(BattleScene), nameof(BattleScene.DoStartBattle), MethodType.Enumerator)]
-    [HarmonyTranspiler]
-    private static IEnumerable<CodeInstruction> DoStartBattle(IEnumerable<CodeInstruction> instructions)
-    {
-        CodeMatcher matcher = new(instructions);
-
-        // StartWave(0) -> StartWave(currentWave)
-        matcher.MatchForward(false,
-            new CodeMatch(OpCodes.Ldc_I4_0),
-            new CodeMatch(OpCodes.Call, typeof(BattleScene).GetMethod(nameof(BattleScene.StartWave))));
-        matcher.RemoveInstruction();
-        matcher.InsertAndAdvance(
-            new CodeInstruction(OpCodes.Ldloc_1),
-            new CodeInstruction(OpCodes.Ldfld, typeof(BattleScene).GetField(nameof(BattleScene.currentWave))));
-
-        return matcher.InstructionEnumeration();
     }
     #endregion
 

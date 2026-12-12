@@ -9,7 +9,6 @@ using USceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace DebugMod.SaveStates;
 
-[HarmonyPatch]
 public static class SceneWatcher
 {
     private static List<LoadedSceneInfo> scenes;
@@ -59,22 +58,19 @@ public static class SceneWatcher
         scenes.RemoveAt(index);
     }
 
-    [HarmonyPatch(typeof(CustomSceneManager), nameof(CustomSceneManager.Start))]
-    [HarmonyPostfix]
-    private static void OnCustomSceneManagerStart(CustomSceneManager __instance)
+    internal static void OnSceneStart(Scene scene)
     {
-        if (scenesWithManager == null || !scenesWithManager.ContainsKey(__instance.gameObject.scene))
+        if (scenesWithManager == null || !scenesWithManager.ContainsKey(scene))
             return;
 
-        int id = scenesWithManager[__instance.gameObject.scene];
+        int id = scenesWithManager[scene];
         LoadedSceneInfo lsi = scenes.FirstOrDefault(i => i.id == id);
-        scenesWithManager.Remove(__instance.gameObject.scene);
+        scenesWithManager.Remove(scene);
 
         if (lsi != null)
             lsi.activeSceneWhenLoaded = GameManager.instance.sceneName;
     }
 
-    [HarmonyPatch]
     public class LoadedSceneInfo
     {
         private static int counter = 0;
@@ -108,26 +104,6 @@ public static class SceneWatcher
         {
             GameManager.instance.OnFinishedSceneTransition -= FinishedSceneTransitionHook;
             activeInfo = null;
-        }
-
-        [HarmonyPatch(typeof(GameManager), nameof(GameManager.UpdateSceneName))]
-        [HarmonyPrefix]
-        public static bool UpdateSceneNameOverride(GameManager __instance)
-        {
-            if (activeInfo != null)
-            {
-                if (activeInfo.activeSceneWhenLoaded != __instance.sceneName)
-                {
-                    __instance.lastSceneName = __instance.sceneName;
-                }
-                __instance.sceneName = activeInfo.activeSceneWhenLoaded;
-                __instance.rawSceneName = activeInfo.activeSceneWhenLoaded;
-                __instance.sceneNameHash = activeInfo.activeSceneWhenLoaded.GetHashCode();
-
-                return false;
-            }
-
-            return true;
         }
     }
 }

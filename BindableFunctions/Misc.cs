@@ -9,7 +9,6 @@ using UnityEngine;
 
 namespace DebugMod;
 
-[HarmonyPatch]
 public static partial class BindableFunctions
 {
     [BindableMethod(name = "MISC_TOGGLEACT3", category = "CATEGORY_MISC")]
@@ -102,19 +101,17 @@ public static partial class BindableFunctions
         EventRegister.SendEvent("BREAK HERO CORPSE");
     }
 
-    private static string saveLevelStateAction;
-
     [BindableMethod(name = "MISC_RESETCURRENTSCENEDATA", category = "CATEGORY_MISC")]
     public static void ResetCurrentScene()
     {
-        saveLevelStateAction = GameManager.instance.GetSceneNameString();
+        DebugMod.saveLevelStateAction = GameManager.instance.GetSceneNameString();
         DebugMod.LogConsole("Clearing scene data from this scene, reload the scene to apply changes");
     }
 
     [BindableMethod(name = "MISC_BLOCKSCENEDATACHANGES", category = "CATEGORY_MISC")]
     public static void BlockCurrentSceneChanges()
     {
-        saveLevelStateAction = "block";
+        DebugMod.saveLevelStateAction = "block";
         DebugMod.LogConsole("Scene data changes made since entering this scene will not be saved");
     }
 
@@ -122,33 +119,6 @@ public static partial class BindableFunctions
     public static void QueueWallJump()
     {
         HeroController.instance.queuedWallJumpInterrupt = true;
-    }
-
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.SaveLevelState))]
-    [HarmonyPrefix]
-    private static bool GameManager_SaveLevelState_Prefix()
-    {
-        if (saveLevelStateAction == "block")
-        {
-            saveLevelStateAction = null;
-            return false;
-        }
-
-        return true;
-    }
-
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.SaveLevelState))]
-    [HarmonyPostfix]
-    private static void GameManager_SaveLevelState_Postfix()
-    {
-        if (saveLevelStateAction != null && saveLevelStateAction != "block")
-        {
-            SceneData.instance.persistentBools.scenes.Remove(saveLevelStateAction);
-            SceneData.instance.persistentInts.scenes.Remove(saveLevelStateAction);
-            SceneData.instance.geoRocks.scenes.Remove(saveLevelStateAction);
-
-            saveLevelStateAction = null;
-        }
     }
 
     [BindableMethod(name = "MISC_LOCKKEYBINDS", category = "CATEGORY_MISC")]

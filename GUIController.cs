@@ -19,12 +19,11 @@ using UnityEngine.UI;
 
 namespace DebugMod;
 
-[HarmonyPatch]
 public class GUIController : MonoBehaviour
 {
     public Vector3 hazardLocation;
     public string respawnSceneWatch;
-    private static readonly HitboxViewer hitboxes = new();
+    internal static readonly HitboxViewer hitboxes = new();
     private Size resolution;
     internal LanguageCode language;
     private bool benchwarpShifted;
@@ -359,17 +358,6 @@ public class GUIController : MonoBehaviour
             {
                 hitboxes.Unload();
             }
-        }
-    }
-
-    [HarmonyPatch(typeof(InputHandler), nameof(InputHandler.SetCursorVisible))]
-    [HarmonyPrefix]
-    private static void SetCursorVisible(ref bool value)
-    {
-        if (DebugMod.settings.ShowCursorWhileUnpaused)
-        {
-            UIManager.instance.inputModule.allowMouseInput = true;
-            value = true;
         }
     }
 }

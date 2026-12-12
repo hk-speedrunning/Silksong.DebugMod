@@ -8,7 +8,6 @@ using UnityEngine.UI;
 
 namespace DebugMod.UI.Canvas;
 
-[HarmonyPatch]
 public class CanvasTextField : CanvasText
 {
     public static bool AnyFieldFocused { get; private set; }
@@ -148,19 +147,4 @@ public class CanvasTextField : CanvasText
     }
 
     public bool IsFocused() => inputField && inputField.enabled;
-
-    [HarmonyPatch(typeof(HollowKnightInputModule), nameof(HollowKnightInputModule.ProcessMove))]
-    [HarmonyPrefix]
-    private static void Prefix(HollowKnightInputModule __instance, ref bool __state)
-    {
-        __state = __instance.focusOnMouseHover;
-        if (AnyFieldFocused) __instance.focusOnMouseHover = false;
-    }
-
-    [HarmonyPatch(typeof(HollowKnightInputModule), nameof(HollowKnightInputModule.ProcessMove))]
-    [HarmonyPostfix]
-    private static void Postfix(HollowKnightInputModule __instance, ref bool __state)
-    {
-        __instance.focusOnMouseHover = __state;
-    }
 }

@@ -18,7 +18,6 @@ namespace DebugMod.SaveStates;
 /// <summary>
 /// Handles struct SaveStateData and individual SaveState operations
 /// </summary>
-[HarmonyPatch]
 public class SaveState
 {
     // Some mods (ItemChanger) check type to detect vanilla scene loads.
@@ -767,42 +766,5 @@ public class SaveState
     public bool IsSet() => !string.IsNullOrEmpty(data.saveStateIdentifier);
 
     public override string ToString() => IsSet() ? data.saveStateIdentifier : Localization.Get("SAVESTATEPANEL_EMPTY");
-    #endregion
-
-    #region patches
-    // Bring back dream gate transitions >:(
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.FindEntryPoint))]
-    [HarmonyPrefix]
-    private static bool FindEntryPoint(GameManager __instance, ref Vector2? __result, string entryPointName)
-    {
-        if (entryPointName == "dreamGate" && !__instance.RespawningHero)
-        {
-            __result = HeroController.instance.gameObject.transform.position;
-            return false;
-        }
-
-        return true;
-    }
-
-    // Prevent objects in the previous scene overwriting scene data when unloading
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.SaveLevelState))]
-    [HarmonyPrefix]
-    private static bool SaveLevelState()
-    {
-        return loadingSavestate == null;
-    }
-
-    // Fixes issue where the inventory FSM can unfreeze time while the game is still paused
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.SetIsInventoryOpen))]
-    [HarmonyPrefix]
-    private static bool GameManager_SetIsInventoryOpen(bool value)
-    {
-        if (!value && !PlayerData.instance.isInventoryOpen && GameManager.instance.isPaused)
-        {
-            return false;
-        }
-
-        return true;
-    }
     #endregion
 }

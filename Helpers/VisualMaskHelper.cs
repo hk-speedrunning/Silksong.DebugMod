@@ -8,7 +8,6 @@ using Object = UnityEngine.Object;
 
 namespace DebugMod.Helpers;
 
-[HarmonyPatch]
 public static class VisualMaskHelper
 {
     internal static bool masksDisabled = false;
@@ -76,16 +75,6 @@ public static class VisualMaskHelper
             {
                 r.enabled = true;
             }
-        }
-    }
-
-    [HarmonyPatch(typeof(GameManager), nameof(GameManager.HazardRespawn))]
-    [HarmonyPostfix]
-    private static void GameManager_HazardRespawn()
-    {
-        if (vignetteDisabled)
-        {
-            DelayInvoke(3, () => DisableVignette(false));
         }
     }
 

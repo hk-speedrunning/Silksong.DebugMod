@@ -13,7 +13,6 @@ using Bounds = UnityEngine.Bounds;
 namespace DebugMod.MonoBehaviours;
 #nullable enable
 
-[HarmonyPatch]
 public class EnemyHandle : MonoBehaviour
 {
     private static int BarWidth => UICommon.ScaleWidth(150);
@@ -299,16 +298,6 @@ public class EnemyHandle : MonoBehaviour
         if (staggerFsm == null) return ""; // shouldn't be called
 
         return staggerFsm.ActiveStateName == "Stop" ? "NoStun" : "";
-    }
-
-    [HarmonyPatch(typeof(HealthManager), nameof(HealthManager.Start))]
-    [HarmonyPostfix]
-    private static void HealthManager_Start(HealthManager __instance)
-    {
-        if (!__instance.GetComponent<EnemyHandle>())
-        {
-            __instance.gameObject.AddComponent<EnemyHandle>();
-        }
     }
 
     private static readonly (string displayName, string sceneName, string goName)[] bossPatterns =

@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace DebugMod;
 
-[HarmonyPatch]
 public static partial class BindableFunctions
 {
     [BindableMethod(name = "VISUAL_TOGGLEHITBOXES", category = "CATEGORY_VISUAL")]
@@ -108,14 +107,6 @@ public static partial class BindableFunctions
             HudHelper.RefreshSpool();
             DebugMod.LogConsole("Enabling HUD");
         }
-    }
-
-    // Don't try to spawn new silk chunks if the HUD is disabled
-    [HarmonyPatch(typeof(SilkSpool), nameof(SilkSpool.ChangeSilk))]
-    [HarmonyPrefix]
-    private static bool SilkSpool_ChangeSilk()
-    {
-        return GameCameras.instance.hudCanvasSlideOut.gameObject.activeInHierarchy;
     }
 
     [BindableMethod(name = "VISUAL_ZOOMIN", category = "CATEGORY_VISUAL")]
