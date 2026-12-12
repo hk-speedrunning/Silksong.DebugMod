@@ -90,12 +90,12 @@ public static partial class BindableFunctions
         {
             ToolItemManager.ResetPreviousCrest();
             PlayerData.instance.PreviousCrestID = "";
-            Utils.AutoEquipCrest(null, false);
+            Polyfills.AutoEquipCrest(null, false);
             DebugMod.LogConsole("Disabled cursed state");
         }
         else
         {
-            Utils.AutoEquipCrest(Gameplay.CursedCrest, true);
+            Polyfills.AutoEquipCrest(Gameplay.CursedCrest, true);
             DebugMod.LogConsole("Enabled cursed state");
         }
 
@@ -109,12 +109,12 @@ public static partial class BindableFunctions
         {
             ToolItemManager.ResetPreviousCrest();
             PlayerData.instance.PreviousCrestID = "";
-            Utils.AutoEquipCrest(null, false);
+            Polyfills.AutoEquipCrest(null, false);
             DebugMod.LogConsole("Disabled cloakless state");
         }
         else
         {
-            Utils.AutoEquipCrest(Gameplay.CloaklessCrest, true);
+            Polyfills.AutoEquipCrest(Gameplay.CloaklessCrest, true);
             DebugMod.LogConsole("Enabled cloakless state");
         }
 

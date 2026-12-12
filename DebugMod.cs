@@ -501,7 +501,7 @@ public partial class DebugMod : BaseUnityPlugin
     {
         if (SaveState.loadingSavestate == null) return true;
 
-        __instance.ExitedWater();
+        Polyfills.HeroWaterController_ExitedWater(__instance);
         return false;
     }
 

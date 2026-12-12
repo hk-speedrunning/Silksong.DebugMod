@@ -351,7 +351,7 @@ public class MainPanel : CanvasPanel
                 if (PlayerData.instance.CurrentCrestID == crest.name)
                 {
                     // Choose an unlocked crest and equip it
-                    Utils.AutoEquipCrest(null, false);
+                    Polyfills.AutoEquipCrest(null, false);
                 }
             }
             else
@@ -418,7 +418,7 @@ public class MainPanel : CanvasPanel
 
                 if (PlayerData.instance.CurrentCrestID.StartsWith("Hunter"))
                 {
-                    Utils.AutoEquipCrest(next, false);
+                    Polyfills.AutoEquipCrest(next, false);
                 }
             },
             includeLabel: false,
