@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine.SceneManagement;
 
 namespace DebugMod.UI.CommandPalette;
 
@@ -31,13 +32,23 @@ public static class CommandPaletteCommands
     private static readonly Lazy<Dictionary<string, List<string>>> scenesByArea =
         new(() => JsonUtil.Deserialize<Dictionary<string, List<string>>>("DebugMod.Resources.scenes_by_area.jsonc"));
 
+    private static readonly string[] sceneBlacklist = [
+        "Bellway_Centipede_additive",
+        "Greymoor_08_caravan",
+        "Aqueduct_05_caravan"
+    ];
+
     private static IEnumerable<CommandPaletteItem> TeleportPoints()
     {
         Dictionary<string, SceneTeleportMap.SceneInfo> teleportMap = SceneTeleportMap.GetTeleportMap();
         if (teleportMap == null) yield break;
 
+        HashSet<string> uncategorizedScenes = [..teleportMap.Keys];
+
         foreach ((string area, List<string> scenes) in scenesByArea.Value)
         {
+            foreach (string scene in scenes) uncategorizedScenes.Remove(scene);
+            
             yield return new CommandPaletteItem.SubmenuItem(area, () => scenes.Select(scene =>
                 new CommandPaletteItem.SubmenuItem(
                     scene,
@@ -45,6 +56,23 @@ public static class CommandPaletteCommands
                         new CommandPaletteItem.ActionItem(gate, () => GameManager.instance.StartCoroutine(Teleport(scene, gate)))),
                     searchChildren: false
                 )));
+        }
+        
+        foreach (string scene in sceneBlacklist) uncategorizedScenes.Remove(scene);
+        uncategorizedScenes.RemoveWhere(scene => teleportMap[scene].TransitionGates.Count == 0);
+        
+        // When a DLC releases, accept any scenes we don't yet know about to remain searchable
+        if (uncategorizedScenes.Count > 0)
+        {
+            DebugMod.LogDebug($"Uncategorized scenes found: [{string.Join(", ", uncategorizedScenes)}]"); 
+            
+            yield return new CommandPaletteItem.SubmenuItem("Uncategorized", () => uncategorizedScenes.Select(scene =>
+                new CommandPaletteItem.SubmenuItem(
+                    scene,
+                    () => teleportMap[scene].TransitionGates.OrderBy(g => g).Select(gate =>
+                        new CommandPaletteItem.ActionItem(gate, () => GameManager.instance.StartCoroutine(Teleport(scene, gate)))),
+                    searchChildren: false
+            )));
         }
     }
 
