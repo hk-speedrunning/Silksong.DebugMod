@@ -3,7 +3,6 @@ using DebugMod.MonoBehaviours;
 using DebugMod.UI.Canvas;
 using HarmonyLib;
 using InControl;
-using System.Collections;
 using System.Linq;
 
 namespace DebugMod.Patches;
@@ -47,7 +46,10 @@ public static partial class BasePatches
     [HarmonyPostfix]
     private static void PlayMakerUnity2DProxy_Start(PlayMakerUnity2DProxy __instance)
     {
-        HitboxRender.Instance.UpdateHitbox(__instance.gameObject);
+        if (HitboxRender.Instance != null)
+        {
+            HitboxRender.Instance.UpdateHitbox(__instance.gameObject);
+        }
     }
 
     [HarmonyPatch(typeof(DamageHero), nameof(DamageHero.OnEnable))]
