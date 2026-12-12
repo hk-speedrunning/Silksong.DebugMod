@@ -64,6 +64,8 @@ public static class CommandPaletteCommands
         // When a DLC releases, accept any scenes we don't yet know about to remain searchable
         if (uncategorizedScenes.Count > 0)
         {
+            uncategorizedScenes = [.. uncategorizedScenes.OrderBy(scene => scene)];
+            
             DebugMod.LogDebug($"Uncategorized scenes found: [{string.Join(", ", uncategorizedScenes)}]"); 
             
             yield return new CommandPaletteItem.SubmenuItem("Uncategorized", () => uncategorizedScenes.Select(scene =>
