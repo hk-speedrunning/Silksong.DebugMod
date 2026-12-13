@@ -291,6 +291,9 @@
     "VISUAL_ZOOMIN": "Zoom In",
     "VISUAL_ZOOMOUT": "Zoom Out",
     "WORLD_ALLFASTTRAVEL": "All Fast Travel",
+    "WORLD_ALLBELLWAYS": "All Bellways",
+    "WORLD_ALLVENTRICAS": "All Ventricas",
+    "WORLD_ALLISLANDS": "All Islands",
     "WORLD_ALLMAPS": "All Maps",
     "WORLD_BELLHARTBELLWAY": "Bellhart Bellway",
     "WORLD_BILEWATERBELLWAY": "Bilewater Bellway",
@@ -307,5 +310,15 @@
     "WORLD_PUTRIFIEDDUCTSBELLWAY": "Putrified Ducts Bellway",
     "WORLD_SHELLWOODBELLWAY": "Shellwood Bellway",
     "WORLD_THESLABBELLWAY": "The Slab Bellway",
-    "WORLD_UNDERWORKSVENTRICA": "Underworks Ventrica"
+    "WORLD_UNDERWORKSVENTRICA": "Underworks Ventrica",
+    "WORLD_SEA_SUBSWIMMER": "Subswimmer",
+    "WORLD_SEA_SHARPSHOALREEF": "Sharpshoal Reef",
+    "WORLD_SEA_GAMORGA": "Gamorga",
+    "WORLD_SEA_REELERSRAFT": "Reeler's Raft",
+    "WORLD_SEA_SCOURERSFORT": "Scourer's Fort",
+    "WORLD_SEA_SALTBREAKMANOR": "Saltbreak Manor",
+    "WORLD_SEA_DROWNEDDEPTHS": "Drowned Depths",
+    "WORLD_SEA_PILLARS": "The Pillars",
+    "WORLD_SEA_HATCHERYROCK": "Hatchery Rock",
+    "WORLD_PHARLOOMBAY": "Pharloom Bay"
 }

@@ -31,6 +31,7 @@ public class MainPanel : CanvasPanel
     public static int SectionHeaderHeight => UICommon.ScaleHeight(30);
     public static int KeybindHeaderFontSize => UICommon.ScaleHeight(20);
     public static int ListingHeight => UICommon.ScaleHeight(16);
+    public static int SubheaderFontSize => UICommon.ScaleHeight(18);
 
     public static MainPanel Instance { get; private set; }
 
@@ -70,7 +71,8 @@ public class MainPanel : CanvasPanel
 
     public MainPanel() : base(nameof(MainPanel))
     {
-        LocalPosition = new Vector2(Screen.width - UICommon.ScreenMargin - UICommon.RightSideWidth, UICommon.ScreenMargin);
+        LocalPosition = new Vector2(Screen.width - UICommon.ScreenMargin - UICommon.RightSideWidth,
+            UICommon.ScreenMargin);
         Size = new Vector2(UICommon.RightSideWidth, UICommon.MainPanelHeight);
         OnUpdate += DoUpdate;
 
@@ -79,29 +81,40 @@ public class MainPanel : CanvasPanel
         AppendSectionHeader("CATEGORY_CHEATS");
         AppendRow(1, 1, 1);
         AppendToggleControl("CHEATS_NOCLIP", () => DebugMod.noclip, BindableFunctions.ToggleNoclip);
-        AppendToggleControl("CHEATS_INVINCIBILITY", () => DebugMod.playerInvincible, BindableFunctions.ToggleInvincibility);
-        AppendToggleControl("CHEATS_INFINITEJUMP", () => PlayerData.instance.infiniteAirJump, BindableFunctions.ToggleInfiniteJump);
+        AppendToggleControl("CHEATS_INVINCIBILITY", () => DebugMod.playerInvincible,
+            BindableFunctions.ToggleInvincibility);
+        AppendToggleControl("CHEATS_INFINITEJUMP", () => PlayerData.instance.infiniteAirJump,
+            BindableFunctions.ToggleInfiniteJump);
         AppendRow(1, 1, 1);
         AppendToggleControl("CHEATS_INFINITEHP", () => DebugMod.infiniteHP, BindableFunctions.ToggleInfiniteHP);
         AppendToggleControl("CHEATS_INFINITESILK", () => DebugMod.infiniteSilk, BindableFunctions.ToggleInfiniteSilk);
-        AppendToggleControl("CHEATS_INFINITETOOLS", () => DebugMod.infiniteTools, BindableFunctions.ToggleInfiniteTools);
+        AppendToggleControl("CHEATS_INFINITETOOLS", () => DebugMod.infiniteTools,
+            BindableFunctions.ToggleInfiniteTools);
         AppendRow(2, 1);
-        AppendToggleControl("CHEATS_TOGGLEHEROCOLLIDER", () => DebugMod.heroColliderDisabled, BindableFunctions.ToggleHeroCollider);
+        AppendToggleControl("CHEATS_TOGGLEHEROCOLLIDER", () => DebugMod.heroColliderDisabled,
+            BindableFunctions.ToggleHeroCollider);
         AppendBasicControl("CHEATS_KILLALL", BindableFunctions.KillAll);
 
         AppendSectionHeader("CATEGORY_MODUI");
         AppendRow(1, 1);
         AppendToggleControl("MODUI_TOGGLEALLUI", () => true, BindableFunctions.ToggleAllPanels);
-        AppendToggleControl("MODUI_TOGGLECOMMANDPALETTE", () => CommandPaletteController.IsOpen, BindableFunctions.ToggleCommandPalette);
+        AppendToggleControl("MODUI_TOGGLECOMMANDPALETTE", () => CommandPaletteController.IsOpen,
+            BindableFunctions.ToggleCommandPalette);
         AppendRow(1, 1);
-        AppendToggleControl("MODUI_TOGGLEMAINPANEL", () => DebugMod.settings.MainPanelVisible, BindableFunctions.ToggleMainPanel);
-        AppendToggleControl("MODUI_TOGGLEENEMIESPANEL", () => DebugMod.settings.EnemiesPanelVisible, BindableFunctions.ToggleEnemiesPanel);
+        AppendToggleControl("MODUI_TOGGLEMAINPANEL", () => DebugMod.settings.MainPanelVisible,
+            BindableFunctions.ToggleMainPanel);
+        AppendToggleControl("MODUI_TOGGLEENEMIESPANEL", () => DebugMod.settings.EnemiesPanelVisible,
+            BindableFunctions.ToggleEnemiesPanel);
         AppendRow(1, 1);
-        AppendToggleControl("MODUI_TOGGLECONSOLEPANEL", () => DebugMod.settings.ConsoleVisible, BindableFunctions.ToggleConsolePanel);
-        AppendToggleControl("MODUI_TOGGLESAVESTATESPANEL", () => DebugMod.settings.SaveStatePanelVisible, BindableFunctions.ToggleSaveStatePanel);
+        AppendToggleControl("MODUI_TOGGLECONSOLEPANEL", () => DebugMod.settings.ConsoleVisible,
+            BindableFunctions.ToggleConsolePanel);
+        AppendToggleControl("MODUI_TOGGLESAVESTATESPANEL", () => DebugMod.settings.SaveStatePanelVisible,
+            BindableFunctions.ToggleSaveStatePanel);
         AppendRow(1, 1);
-        AppendToggleControl("MODUI_TOGGLEINFOPANEL", () => DebugMod.settings.InfoPanelVisible, BindableFunctions.ToggleInfoPanel);
-        AppendToggleControl("MODUI_ALWAYSSHOWCURSOR", () => DebugMod.settings.ShowCursorWhileUnpaused, BindableFunctions.ToggleAlwaysShowCursor);
+        AppendToggleControl("MODUI_TOGGLEINFOPANEL", () => DebugMod.settings.InfoPanelVisible,
+            BindableFunctions.ToggleInfoPanel);
+        AppendToggleControl("MODUI_ALWAYSSHOWCURSOR", () => DebugMod.settings.ShowCursorWhileUnpaused,
+            BindableFunctions.ToggleAlwaysShowCursor);
 
         AppendSectionHeader("CATEGORY_TIME");
         AppendRow(1);
@@ -124,17 +137,22 @@ public class MainPanel : CanvasPanel
         AppendToggleControl("TIME_FREEZEGAME", () => TimeScale.Frozen, BindableFunctions.PauseGameNoUI);
         AppendToggleControl("TIME_FORCEPAUSE", () =>
             DebugMod.forcePaused && GameManager.instance.isPaused, BindableFunctions.ForcePause);
-        AppendHoldControl("TIME_FASTFORWARD", () => !Mathf.Approximately(TimeScale.FastForwardScale, 1f), BindableFunctions.FastForward);
+        AppendHoldControl("TIME_FASTFORWARD", () => !Mathf.Approximately(TimeScale.FastForwardScale, 1f),
+            BindableFunctions.FastForward);
         AppendRow(1, 1);
         AppendBasicControl("TIME_ADVANCEFRAME", BindableFunctions.AdvanceFrame);
         AppendBasicControl("TIME_RESETFRAMECOUNTER", BindableFunctions.ResetFrameCounter);
 
         AppendSectionHeader("CATEGORY_VISUAL");
         AppendRow(1, 1);
-        AppendToggleControl("VISUAL_TOGGLEHITBOXES", () => DebugMod.settings.ShowHitBoxes != 0, BindableFunctions.ShowHitboxes);
-        AppendToggleControl("VISUAL_FORCECAMERAFOLLOW", () => DebugMod.cameraFollow, BindableFunctions.ForceCameraFollow);
+        AppendToggleControl("VISUAL_TOGGLEHITBOXES", () => DebugMod.settings.ShowHitBoxes != 0,
+            BindableFunctions.ShowHitboxes);
+        AppendToggleControl("VISUAL_FORCECAMERAFOLLOW", () => DebugMod.cameraFollow,
+            BindableFunctions.ForceCameraFollow);
         AppendRow(1, 1);
-        AppendToggleControl("VISUAL_PREVIEWCOCOONPOSITION", CocoonPreviewToggled, BindableFunctions.PreviewCocoonPosition);
+        AppendToggleControl("VISUAL_PREVIEWCOCOONPOSITION", CocoonPreviewToggled,
+            BindableFunctions.PreviewCocoonPosition);
+
         static bool CocoonPreviewToggled()
         {
             CocoonPreviewer previewer = GameManager.instance.GetComponent<CocoonPreviewer>();
@@ -143,6 +161,7 @@ public class MainPanel : CanvasPanel
         }
 
         AppendToggleControl("VISUAL_TOGGLEHEROLIGHT", HeroLightToggled, BindableFunctions.ToggleHeroLight);
+
         static bool HeroLightToggled()
         {
             // Null propagation doesn't work on Unity objects
@@ -154,16 +173,21 @@ public class MainPanel : CanvasPanel
             if (!renderer) return false;
             return Math.Abs(renderer.color.a) == 0;
         }
+
         AppendRow(1, 1, 1);
         AppendToggleControl("VISUAL_TOGGLEHUD", HUDToggled, BindableFunctions.ToggleHUD);
+
         static bool HUDToggled()
         {
             PlayMakerFSM hud = GameCameras.instance.hudCanvasSlideOut;
             if (!hud) return false;
             return !hud.gameObject.activeInHierarchy;
         }
-        AppendToggleControl("VISUAL_TOGGLEVIGNETTE", () => VisualMaskHelper.vignetteDisabled, BindableFunctions.ToggleVignette);
+
+        AppendToggleControl("VISUAL_TOGGLEVIGNETTE", () => VisualMaskHelper.vignetteDisabled,
+            BindableFunctions.ToggleVignette);
         AppendToggleControl("VISUAL_HIDEHERO", HideHeroToggled, BindableFunctions.HideHero);
+
         static bool HideHeroToggled()
         {
             GameObject hero = DebugMod.RefKnight;
@@ -172,15 +196,19 @@ public class MainPanel : CanvasPanel
             if (!sprite) return false;
             return Math.Abs(sprite.color.a) == 0;
         }
+
         AppendRow(1, 1);
         AppendToggleControl("VISUAL_TOGGLECAMERASHAKE", CameraShakeToggled, BindableFunctions.ToggleCameraShake);
+
         static bool CameraShakeToggled()
         {
             PlayMakerFSM cameraShake = GameCameras.instance.cameraShakeFSM;
             if (!cameraShake) return false;
             return !cameraShake.enabled;
         }
-        AppendToggleControl("VISUAL_DEACTIVATEVISUALMASKS", () => VisualMaskHelper.masksDisabled, BindableFunctions.DoDeactivateVisualMasks);
+
+        AppendToggleControl("VISUAL_DEACTIVATEVISUALMASKS", () => VisualMaskHelper.masksDisabled,
+            BindableFunctions.DoDeactivateVisualMasks);
         AppendRow(1);
         AppendNumericControl(
             "VISUAL_ZOOM",
@@ -208,11 +236,14 @@ public class MainPanel : CanvasPanel
         exportPack = AppendBasicControl("SAVESTATES_EXPORTPACK", () => ExportPackDialog.Instance.Toggle(exportPack));
 
         AppendRow(1, 1);
-        AppendToggleControl("SAVESTATES_SAVESTATEONDEATH", () => DebugMod.settings.LoadSavestateOnDeath, BindableFunctions.LoadStateOnDeath);
-        AppendBasicControl("SAVESTATES_OPENSAVESTATESFOLDER", () => OpenFolder(SaveStateManager.saveStatesBaseDirectory));
+        AppendToggleControl("SAVESTATES_SAVESTATEONDEATH", () => DebugMod.settings.LoadSavestateOnDeath,
+            BindableFunctions.LoadStateOnDeath);
+        AppendBasicControl("SAVESTATES_OPENSAVESTATESFOLDER",
+            () => OpenFolder(SaveStateManager.saveStatesBaseDirectory));
 
         AppendRow(1, 1);
-        AppendToggleControl("SAVESTATES_OVERRIDELOADLOCKOUT", () => DebugMod.overrideLoadLockout, BindableFunctions.OverrideLoadLockout);
+        AppendToggleControl("SAVESTATES_OVERRIDELOADLOCKOUT", () => DebugMod.overrideLoadLockout,
+            BindableFunctions.OverrideLoadLockout);
         AppendBasicControl("SAVESTATES_OPENPACKSFOLDER", () => OpenFolder(SaveStateManager.packsBaseDirectory));
 
         AppendSectionHeader("CATEGORY_MISC");
@@ -227,7 +258,8 @@ public class MainPanel : CanvasPanel
         AppendBasicControl("MISC_RESETCURRENTSCENEDATA", BindableFunctions.ResetCurrentScene);
         AppendBasicControl("MISC_BLOCKSCENEDATACHANGES", BindableFunctions.BlockCurrentSceneChanges);
         AppendRow(1, 1, 1);
-        AppendToggleControl("MISC_TOGGLEACT3", () => PlayerData.instance.blackThreadWorld, BindableFunctions.ToggleAct3);
+        AppendToggleControl("MISC_TOGGLEACT3", () => PlayerData.instance.blackThreadWorld,
+            BindableFunctions.ToggleAct3);
         AppendToggleControl("MISC_LOCKKEYBINDS", () => DebugMod.KeyBindLock, BindableFunctions.ToggleLockKeyBinds);
         AppendBasicControl("MISC_RESETALL", BindableFunctions.Reset);
 
@@ -237,28 +269,40 @@ public class MainPanel : CanvasPanel
         AppendRow(1);
         AppendBasicControl("SKILLS_ALLSKILLS", BindableFunctions.GiveAllSkills);
         AppendTileRow(5);
-        AppendLabeledTile("SKILLS_SWIFTSTEP", () => PlayerData.instance.hasDash, BindableFunctions.ToggleSwiftStep, "Skill_SwiftStep");
-        AppendLabeledTile("SKILLS_CLINGGRIP", () => PlayerData.instance.hasWalljump, BindableFunctions.ToggleClingGrip, "Skill_ClingGrip");
-        AppendLabeledTile("SKILLS_NEEDOLIN", () => PlayerData.instance.hasNeedolin, BindableFunctions.ToggleNeedolin, "Skill_Needolin");
-        AppendLabeledTile("SKILLS_CLAWLINE", () => PlayerData.instance.hasHarpoonDash, BindableFunctions.ToggleClawline, "Skill_Clawline");
-        AppendLabeledTile("SKILLS_SILKSOAR", () => PlayerData.instance.hasSuperJump, BindableFunctions.ToggleSilkSoar, "Skill_SilkSoar");
+        AppendLabeledTile("SKILLS_SWIFTSTEP", () => PlayerData.instance.hasDash, BindableFunctions.ToggleSwiftStep,
+            "Skill_SwiftStep");
+        AppendLabeledTile("SKILLS_CLINGGRIP", () => PlayerData.instance.hasWalljump, BindableFunctions.ToggleClingGrip,
+            "Skill_ClingGrip");
+        AppendLabeledTile("SKILLS_NEEDOLIN", () => PlayerData.instance.hasNeedolin, BindableFunctions.ToggleNeedolin,
+            "Skill_Needolin");
+        AppendLabeledTile("SKILLS_CLAWLINE", () => PlayerData.instance.hasHarpoonDash, BindableFunctions.ToggleClawline,
+            "Skill_Clawline");
+        AppendLabeledTile("SKILLS_SILKSOAR", () => PlayerData.instance.hasSuperJump, BindableFunctions.ToggleSilkSoar,
+            "Skill_SilkSoar");
         AppendTileRow(5);
-        AppendLabeledTile("SKILLS_DRIFTERSCLOAK", () => PlayerData.instance.hasBrolly, BindableFunctions.ToggleDriftersCloak, "Skill_DriftersCloak");
-        AppendLabeledTile("SKILLS_FAYDOWNCLOAK", () => PlayerData.instance.hasDoubleJump, BindableFunctions.ToggleFaydownCloak, "Skill_FaydownCloak");
-        AppendLabeledTile("SKILLS_NEEDLESTRIKE", () => PlayerData.instance.hasChargeSlash, BindableFunctions.ToggleNeedleStrike, "Skill_NeedleStrike");
-        AppendLabeledTile("SKILLS_BEASTLINGCALL", () => PlayerData.instance.UnlockedFastTravelTeleport, BindableFunctions.ToggleBeastlingCall, "Skill_BeastlingCall");
-        AppendLabeledTile("SKILLS_ELEGYOFTHEDEEP", () => PlayerData.instance.hasNeedolinMemoryPowerup, BindableFunctions.ToggleElegyOfTheDeep, "Skill_Elegy");
+        AppendLabeledTile("SKILLS_DRIFTERSCLOAK", () => PlayerData.instance.hasBrolly,
+            BindableFunctions.ToggleDriftersCloak, "Skill_DriftersCloak");
+        AppendLabeledTile("SKILLS_FAYDOWNCLOAK", () => PlayerData.instance.hasDoubleJump,
+            BindableFunctions.ToggleFaydownCloak, "Skill_FaydownCloak");
+        AppendLabeledTile("SKILLS_NEEDLESTRIKE", () => PlayerData.instance.hasChargeSlash,
+            BindableFunctions.ToggleNeedleStrike, "Skill_NeedleStrike");
+        AppendLabeledTile("SKILLS_BEASTLINGCALL", () => PlayerData.instance.UnlockedFastTravelTeleport,
+            BindableFunctions.ToggleBeastlingCall, "Skill_BeastlingCall");
+        AppendLabeledTile("SKILLS_ELEGYOFTHEDEEP", () => PlayerData.instance.hasNeedolinMemoryPowerup,
+            BindableFunctions.ToggleElegyOfTheDeep, "Skill_Elegy");
 
         AppendSectionHeader("CATEGORY_UPGRADES");
         AppendTileRow(2);
         AppendIncrementTile("UPGRADES_NEEDLEDAMAGE", () => PlayerData.instance.nailDamage, SetNailDamage, "Inv_Needle",
             customAdd: BindableFunctions.IncreaseNeedleDamage, customRemove: BindableFunctions.DecreaseNeedleDamage);
+
         static void SetNailDamage(int value)
         {
             int nailUpgrades = Math.Clamp((value - 5) / 4, 0, 4);
             PlayerData.instance.nailUpgrades = nailUpgrades;
             DebugMod.extraNailDamage = value - (nailUpgrades * 4 + 5);
         }
+
         AppendIncrementTile("UPGRADES_SILKHEARTS", () => PlayerData.instance.silkRegenMax,
             value => PlayerData.instance.silkRegenMax = value, "Inv_SilkHeart");
         AppendTileRow(2);
@@ -269,7 +313,9 @@ public class MainPanel : CanvasPanel
 
         AppendSectionHeader("CATEGORY_MASKSANDSPOOLS");
         AppendTileRow(2);
-        AppendIncrementTile("MASKSANDSPOOLS_MASKS", () => PlayerData.instance.maxHealth, SetMaxHealth, image: "Inv_Mask", min: 1, max: 10);
+        AppendIncrementTile("MASKSANDSPOOLS_MASKS", () => PlayerData.instance.maxHealth, SetMaxHealth,
+            image: "Inv_Mask", min: 1, max: 10);
+
         static void SetMaxHealth(int value)
         {
             bool increase = value > PlayerData.instance.maxHealth;
@@ -283,9 +329,13 @@ public class MainPanel : CanvasPanel
             {
                 PlayerData.instance.health = Math.Min(PlayerData.instance.health, PlayerData.instance.maxHealth);
             }
+
             HudHelper.RefreshMasks();
         }
-        AppendIncrementTile("MASKSANDSPOOLS_SPOOLS", () => PlayerData.instance.silkMax, SetMaxSilk, image: "Inv_Spool", min: 9, max: 18);
+
+        AppendIncrementTile("MASKSANDSPOOLS_SPOOLS", () => PlayerData.instance.silkMax, SetMaxSilk, image: "Inv_Spool",
+            min: 9, max: 18);
+
         static void SetMaxSilk(int value)
         {
             PlayerData.instance.silkMax = value;
@@ -297,6 +347,7 @@ public class MainPanel : CanvasPanel
                 EventRegister.SendEvent("SPOOL UNBROKEN");
             }
         }
+
         AppendTileRow(2);
         AppendIncrementTile("MASKSANDSPOOLS_MASKSHARDS", () => PlayerData.instance.heartPieces,
             value => PlayerData.instance.heartPieces = value, "Inv_MaskShard", max: 3,
@@ -305,7 +356,9 @@ public class MainPanel : CanvasPanel
             value => PlayerData.instance.silkSpoolParts = value, "Inv_SpoolFragment", max: 1,
             customAdd: BindableFunctions.GiveSpoolFragment, customRemove: BindableFunctions.TakeSpoolFragment);
         AppendTileRow(3);
-        AppendIncrementTile("MASKSANDSPOOLS_HEALTH", () => PlayerData.instance.health, SetHealth, image: "Inv_Health", min: 1, max: 10);
+        AppendIncrementTile("MASKSANDSPOOLS_HEALTH", () => PlayerData.instance.health, SetHealth, image: "Inv_Health",
+            min: 1, max: 10);
+
         static void SetHealth(int value)
         {
             if (!HeroController.instance.cState.dead && GameManager.instance.IsGameplayScene())
@@ -314,7 +367,9 @@ public class MainPanel : CanvasPanel
                 HudHelper.RefreshMasks();
             }
         }
+
         AppendIncrementTile("MASKSANDSPOOLS_SILK", () => PlayerData.instance.silk, SetSilk, image: "Inv_Silk");
+
         static void SetSilk(int value)
         {
             if (value > PlayerData.instance.silk)
@@ -326,7 +381,9 @@ public class MainPanel : CanvasPanel
                 HeroController.instance.TakeSilk(PlayerData.instance.silk - value);
             }
         }
+
         AppendWideTile("MASKSANDSPOOLS_LIFEBLOOD", BuildLifebloodTile, image: "Inv_Lifeblood");
+
         static void BuildLifebloodTile(CanvasPanel controlRow)
         {
             CanvasButton button = controlRow.Add(new CanvasButton("Button"));
@@ -361,8 +418,10 @@ public class MainPanel : CanvasPanel
         }
 
         AppendRow(1, 1);
-        AppendToggleControl("CRESTS_TOGGLECURSED", () => Gameplay.CursedCrest.IsEquipped, BindableFunctions.ToggleCursed);
-        AppendToggleControl("CRESTS_TOGGLECLOAKLESS", () => Gameplay.CloaklessCrest.IsEquipped, BindableFunctions.ToggleCloakless);
+        AppendToggleControl("CRESTS_TOGGLECURSED", () => Gameplay.CursedCrest.IsEquipped,
+            BindableFunctions.ToggleCursed);
+        AppendToggleControl("CRESTS_TOGGLECLOAKLESS", () => Gameplay.CloaklessCrest.IsEquipped,
+            BindableFunctions.ToggleCloakless);
 
         List<string> hunterTiers = ["Hunter", "Hunter_v2", "Hunter_v3"];
         ToolCrest hunterCrest = ToolItemManager.GetCrestByName(hunterTiers[0]);
@@ -425,7 +484,8 @@ public class MainPanel : CanvasPanel
             defaultRowWidth: 4
         );
 
-        List<(string, string)> regularCrests = [
+        List<(string, string)> regularCrests =
+        [
             ("Reaper", "CRESTS_REAPER"),
             ("Wanderer", "CRESTS_WANDERER"),
             ("Warrior", "CRESTS_BEAST"),
@@ -487,84 +547,99 @@ public class MainPanel : CanvasPanel
         Dictionary<string, List<ToolDef>> tools = new()
         {
             // Spells
-            {"Silk Spear", [new ToolDef("Spell_SilkSpear", ToolItemManager.GetToolByName("Silk Spear"))]},
-            {"Thread Sphere", [new ToolDef("Spell_ThreadStorm", ToolItemManager.GetToolByName("Thread Sphere"))]},
-            {"Parry", [new ToolDef("Spell_CrossStitch", ToolItemManager.GetToolByName("Parry"))]},
-            {"Silk Charge", [new ToolDef("Spell_Sharpdart", ToolItemManager.GetToolByName("Silk Charge"))]},
-            {"Silk Bomb", [new ToolDef("Spell_RuneRage", ToolItemManager.GetToolByName("Silk Bomb"))]},
-            {"Silk Boss Needle", [new ToolDef("Spell_PaleNails", ToolItemManager.GetToolByName("Silk Boss Needle"))]},
+            { "Silk Spear", [new ToolDef("Spell_SilkSpear", ToolItemManager.GetToolByName("Silk Spear"))] },
+            { "Thread Sphere", [new ToolDef("Spell_ThreadStorm", ToolItemManager.GetToolByName("Thread Sphere"))] },
+            { "Parry", [new ToolDef("Spell_CrossStitch", ToolItemManager.GetToolByName("Parry"))] },
+            { "Silk Charge", [new ToolDef("Spell_Sharpdart", ToolItemManager.GetToolByName("Silk Charge"))] },
+            { "Silk Bomb", [new ToolDef("Spell_RuneRage", ToolItemManager.GetToolByName("Silk Bomb"))] },
+            { "Silk Boss Needle", [new ToolDef("Spell_PaleNails", ToolItemManager.GetToolByName("Silk Boss Needle"))] },
             // Red
-            {"Straight Pin", [new ToolDef("Tool_StraightPin", ToolItemManager.GetToolByName("Straight Pin"))]},
-            {"Tri Pin", [new ToolDef("Tool_ThreefoldPin", ToolItemManager.GetToolByName("Tri Pin"))]},
-            {"Sting Shard", [new ToolDef("Tool_StingShard", ToolItemManager.GetToolByName("Sting Shard"))]},
-            {"Tack", [new ToolDef("Tool_Tacks", ToolItemManager.GetToolByName("Tack"))]},
-            {"Harpoon", [new ToolDef("Tool_Longpin", ToolItemManager.GetToolByName("Harpoon"))]},
-            {"Curve Claws", [
-                new ToolDef("Tool_Curveclaw", ToolItemManager.GetToolByName("Curve Claws")),
-                new ToolDef("Tool_Curveclaw2", ToolItemManager.GetToolByName("Curve Claws Upgraded"))
-            ]},
-            {"Shakra Ring", [new ToolDef("Tool_ThrowingRing", ToolItemManager.GetToolByName("Shakra Ring"))]},
-            {"Pimpilo", [new ToolDef("Tool_Pimpillo", ToolItemManager.GetToolByName("Pimpilo"))]},
-            {"Conch Drill", [new ToolDef("Tool_Conchcutter", ToolItemManager.GetToolByName("Conch Drill"))]},
-            {"WebShot", [
-                new ToolDef("Tool_Silkshot_Weaver", ToolItemManager.GetToolByName("WebShot Weaver")),
-                new ToolDef("Tool_Silkshot_Forge", ToolItemManager.GetToolByName("WebShot Forge")),
-                new ToolDef("Tool_Silkshot_Architect", ToolItemManager.GetToolByName("WebShot Architect")),
-            ]},
-            {"Screw Attack", [new ToolDef("Tool_DelversDrill", ToolItemManager.GetToolByName("Screw Attack"))]},
-            {"Cogwork Saw", [new ToolDef("Tool_CogworkWheel", ToolItemManager.GetToolByName("Cogwork Saw"))]},
-            {"Cogwork Flier", [new ToolDef("Tool_Cogfly", ToolItemManager.GetToolByName("Cogwork Flier"))]},
-            {"Rosary Cannon", [new ToolDef("Tool_RosaryCannon", ToolItemManager.GetToolByName("Rosary Cannon"))]},
-            {"Lightning Rod", [new ToolDef("Tool_Voltvessels", ToolItemManager.GetToolByName("Lightning Rod"))]},
-            {"Flintstone", [new ToolDef("Tool_Flintslate", ToolItemManager.GetToolByName("Flintstone"))]},
-            {"Silk Snare", [new ToolDef("Tool_SnareSetter", ToolItemManager.GetToolByName("Silk Snare"))]},
-            {"Flea Brew", [new ToolDef("Tool_FleaBrew", ToolItemManager.GetToolByName("Flea Brew"))]},
-            {"Lifeblood Syringe", [new ToolDef("Tool_PlasmiumPhial", ToolItemManager.GetToolByName("Lifeblood Syringe"))]},
-            {"Extractor", [new ToolDef("Tool_NeedlePhial", ToolItemManager.GetToolByName("Extractor"))]},
+            { "Straight Pin", [new ToolDef("Tool_StraightPin", ToolItemManager.GetToolByName("Straight Pin"))] },
+            { "Tri Pin", [new ToolDef("Tool_ThreefoldPin", ToolItemManager.GetToolByName("Tri Pin"))] },
+            { "Sting Shard", [new ToolDef("Tool_StingShard", ToolItemManager.GetToolByName("Sting Shard"))] },
+            { "Tack", [new ToolDef("Tool_Tacks", ToolItemManager.GetToolByName("Tack"))] },
+            { "Harpoon", [new ToolDef("Tool_Longpin", ToolItemManager.GetToolByName("Harpoon"))] },
+            {
+                "Curve Claws", [
+                    new ToolDef("Tool_Curveclaw", ToolItemManager.GetToolByName("Curve Claws")),
+                    new ToolDef("Tool_Curveclaw2", ToolItemManager.GetToolByName("Curve Claws Upgraded"))
+                ]
+            },
+            { "Shakra Ring", [new ToolDef("Tool_ThrowingRing", ToolItemManager.GetToolByName("Shakra Ring"))] },
+            { "Pimpilo", [new ToolDef("Tool_Pimpillo", ToolItemManager.GetToolByName("Pimpilo"))] },
+            { "Conch Drill", [new ToolDef("Tool_Conchcutter", ToolItemManager.GetToolByName("Conch Drill"))] },
+            {
+                "WebShot", [
+                    new ToolDef("Tool_Silkshot_Weaver", ToolItemManager.GetToolByName("WebShot Weaver")),
+                    new ToolDef("Tool_Silkshot_Forge", ToolItemManager.GetToolByName("WebShot Forge")),
+                    new ToolDef("Tool_Silkshot_Architect", ToolItemManager.GetToolByName("WebShot Architect")),
+                ]
+            },
+            { "Screw Attack", [new ToolDef("Tool_DelversDrill", ToolItemManager.GetToolByName("Screw Attack"))] },
+            { "Cogwork Saw", [new ToolDef("Tool_CogworkWheel", ToolItemManager.GetToolByName("Cogwork Saw"))] },
+            { "Cogwork Flier", [new ToolDef("Tool_Cogfly", ToolItemManager.GetToolByName("Cogwork Flier"))] },
+            { "Rosary Cannon", [new ToolDef("Tool_RosaryCannon", ToolItemManager.GetToolByName("Rosary Cannon"))] },
+            { "Lightning Rod", [new ToolDef("Tool_Voltvessels", ToolItemManager.GetToolByName("Lightning Rod"))] },
+            { "Flintstone", [new ToolDef("Tool_Flintslate", ToolItemManager.GetToolByName("Flintstone"))] },
+            { "Silk Snare", [new ToolDef("Tool_SnareSetter", ToolItemManager.GetToolByName("Silk Snare"))] },
+            { "Flea Brew", [new ToolDef("Tool_FleaBrew", ToolItemManager.GetToolByName("Flea Brew"))] },
+            {
+                "Lifeblood Syringe",
+                [new ToolDef("Tool_PlasmiumPhial", ToolItemManager.GetToolByName("Lifeblood Syringe"))]
+            },
+            { "Extractor", [new ToolDef("Tool_NeedlePhial", ToolItemManager.GetToolByName("Extractor"))] },
             // Blue
-            {"Mosscreep Tool", [
-                new ToolDef("Tool_DruidsEye", ToolItemManager.GetToolByName("Mosscreep Tool 1")),
-                new ToolDef("Tool_DruidsEye2", ToolItemManager.GetToolByName("Mosscreep Tool 2"))
-            ]},
-            {"Lava Charm", [new ToolDef("Tool_MagmaBell", ToolItemManager.GetToolByName("Lava Charm"))]},
-            {"Bell Bind", [new ToolDef("Tool_WardingBell", ToolItemManager.GetToolByName("Bell Bind"))]},
-            {"Poison Pouch", [new ToolDef("Tool_PollipPouch", ToolItemManager.GetToolByName("Poison Pouch"))]},
-            {"Fractured Mask", [new ToolDef("Tool_FracturedMask", ToolItemManager.GetToolByName("Fractured Mask"))]},
-            {"Multibind", [new ToolDef("Tool_Multibinder", ToolItemManager.GetToolByName("Multibind"))]},
-            {"White Ring", [new ToolDef("Tool_Weavelight", ToolItemManager.GetToolByName("White Ring"))]},
-            {"Brolly Spike", [new ToolDef("Tool_SawtoothCirclet", ToolItemManager.GetToolByName("Brolly Spike"))]},
-            {"Quickbind", [new ToolDef("Tool_InjectorBand", ToolItemManager.GetToolByName("Quickbind"))]},
-            {"Spool Extender", [new ToolDef("Tool_SpoolExtender", ToolItemManager.GetToolByName("Spool Extender"))]},
-            {"Reserve Bind", [new ToolDef("Tool_ReserveBind", ToolItemManager.GetToolByName("Reserve Bind"))]},
-            {"Dazzle Bind", [
-                new ToolDef("Tool_ClawMirror", ToolItemManager.GetToolByName("Dazzle Bind")),
-                new ToolDef("Tool_ClawMirror2", ToolItemManager.GetToolByName("Dazzle Bind Upgraded"))
-            ] },
-            {"Revenge Crystal", [new ToolDef("Tool_MemoryCrystal", ToolItemManager.GetToolByName("Revenge Crystal"))]},
-            {"Thief Claw", [new ToolDef("Tool_SnitchPick", ToolItemManager.GetToolByName("Thief Claw"))]},
-            {"Zap Imbuement", [new ToolDef("Tool_VoltFilament", ToolItemManager.GetToolByName("Zap Imbuement"))]},
-            {"Quick Sling", [new ToolDef("Tool_QuickSling", ToolItemManager.GetToolByName("Quick Sling"))]},
-            {"Maggot Charm", [new ToolDef("Tool_WreathOfPurity", ToolItemManager.GetToolByName("Maggot Charm"))]},
-            {"Longneedle", [new ToolDef("Tool_Longclaw", ToolItemManager.GetToolByName("Longneedle"))]},
-            {"Wisp Lantern", [new ToolDef("Tool_WispfireLantern", ToolItemManager.GetToolByName("Wisp Lantern"))]},
-            {"Flea Charm", [new ToolDef("Tool_EggOfFlealia", ToolItemManager.GetToolByName("Flea Charm"))]},
-            {"Pinstress Tool", [new ToolDef("Tool_PinBadge", ToolItemManager.GetToolByName("Pinstress Tool"))]},
+            {
+                "Mosscreep Tool", [
+                    new ToolDef("Tool_DruidsEye", ToolItemManager.GetToolByName("Mosscreep Tool 1")),
+                    new ToolDef("Tool_DruidsEye2", ToolItemManager.GetToolByName("Mosscreep Tool 2"))
+                ]
+            },
+            { "Lava Charm", [new ToolDef("Tool_MagmaBell", ToolItemManager.GetToolByName("Lava Charm"))] },
+            { "Bell Bind", [new ToolDef("Tool_WardingBell", ToolItemManager.GetToolByName("Bell Bind"))] },
+            { "Poison Pouch", [new ToolDef("Tool_PollipPouch", ToolItemManager.GetToolByName("Poison Pouch"))] },
+            { "Fractured Mask", [new ToolDef("Tool_FracturedMask", ToolItemManager.GetToolByName("Fractured Mask"))] },
+            { "Multibind", [new ToolDef("Tool_Multibinder", ToolItemManager.GetToolByName("Multibind"))] },
+            { "White Ring", [new ToolDef("Tool_Weavelight", ToolItemManager.GetToolByName("White Ring"))] },
+            { "Brolly Spike", [new ToolDef("Tool_SawtoothCirclet", ToolItemManager.GetToolByName("Brolly Spike"))] },
+            { "Quickbind", [new ToolDef("Tool_InjectorBand", ToolItemManager.GetToolByName("Quickbind"))] },
+            { "Spool Extender", [new ToolDef("Tool_SpoolExtender", ToolItemManager.GetToolByName("Spool Extender"))] },
+            { "Reserve Bind", [new ToolDef("Tool_ReserveBind", ToolItemManager.GetToolByName("Reserve Bind"))] },
+            {
+                "Dazzle Bind", [
+                    new ToolDef("Tool_ClawMirror", ToolItemManager.GetToolByName("Dazzle Bind")),
+                    new ToolDef("Tool_ClawMirror2", ToolItemManager.GetToolByName("Dazzle Bind Upgraded"))
+                ]
+            },
+            {
+                "Revenge Crystal", [new ToolDef("Tool_MemoryCrystal", ToolItemManager.GetToolByName("Revenge Crystal"))]
+            },
+            { "Thief Claw", [new ToolDef("Tool_SnitchPick", ToolItemManager.GetToolByName("Thief Claw"))] },
+            { "Zap Imbuement", [new ToolDef("Tool_VoltFilament", ToolItemManager.GetToolByName("Zap Imbuement"))] },
+            { "Quick Sling", [new ToolDef("Tool_QuickSling", ToolItemManager.GetToolByName("Quick Sling"))] },
+            { "Maggot Charm", [new ToolDef("Tool_WreathOfPurity", ToolItemManager.GetToolByName("Maggot Charm"))] },
+            { "Longneedle", [new ToolDef("Tool_Longclaw", ToolItemManager.GetToolByName("Longneedle"))] },
+            { "Wisp Lantern", [new ToolDef("Tool_WispfireLantern", ToolItemManager.GetToolByName("Wisp Lantern"))] },
+            { "Flea Charm", [new ToolDef("Tool_EggOfFlealia", ToolItemManager.GetToolByName("Flea Charm"))] },
+            { "Pinstress Tool", [new ToolDef("Tool_PinBadge", ToolItemManager.GetToolByName("Pinstress Tool"))] },
             // Yellow
-            {"Compass", [new ToolDef("Tool_Compass", ToolItemManager.GetToolByName("Compass"))]},
-            {"Bone Necklace", [new ToolDef("Tool_ShardPendant", ToolItemManager.GetToolByName("Bone Necklace"))]},
-            {"Rosary Magnet", [new ToolDef("Tool_MagnetiteBrooch", ToolItemManager.GetToolByName("Rosary Magnet"))]},
-            {"Weighted Anklet", [new ToolDef("Tool_WeightedBelt", ToolItemManager.GetToolByName("Weighted Anklet"))]},
-            {"Barbed Wire", [new ToolDef("Tool_BarbedBracelet", ToolItemManager.GetToolByName("Barbed Wire"))]},
-            {"Dead Mans Purse", [
-                new ToolDef("Tool_DeadBugsPurse", ToolItemManager.GetToolByName("Dead Mans Purse")),
-                new ToolDef("Tool_ShellSatchel", ToolItemManager.GetToolByName("Shell Satchel"))
-            ]},
-            {"Magnetite Dice", [new ToolDef("Tool_MagnetiteDice", ToolItemManager.GetToolByName("Magnetite Dice"))]},
-            {"Scuttlebrace", [new ToolDef("Tool_Scuttlebrace", ToolItemManager.GetToolByName("Scuttlebrace"))]},
-            {"Wallcling", [new ToolDef("Tool_AscendantsGrip", ToolItemManager.GetToolByName("Wallcling"))]},
-            {"Musician Charm", [new ToolDef("Tool_SpiderStrings", ToolItemManager.GetToolByName("Musician Charm"))]},
-            {"Sprintmaster", [new ToolDef("Tool_SilkspeedAnklets", ToolItemManager.GetToolByName("Sprintmaster"))]},
-            {"Thief Charm", [new ToolDef("Tool_ThiefsMark", ToolItemManager.GetToolByName("Thief Charm"))]},
+            { "Compass", [new ToolDef("Tool_Compass", ToolItemManager.GetToolByName("Compass"))] },
+            { "Bone Necklace", [new ToolDef("Tool_ShardPendant", ToolItemManager.GetToolByName("Bone Necklace"))] },
+            { "Rosary Magnet", [new ToolDef("Tool_MagnetiteBrooch", ToolItemManager.GetToolByName("Rosary Magnet"))] },
+            { "Weighted Anklet", [new ToolDef("Tool_WeightedBelt", ToolItemManager.GetToolByName("Weighted Anklet"))] },
+            { "Barbed Wire", [new ToolDef("Tool_BarbedBracelet", ToolItemManager.GetToolByName("Barbed Wire"))] },
+            {
+                "Dead Mans Purse", [
+                    new ToolDef("Tool_DeadBugsPurse", ToolItemManager.GetToolByName("Dead Mans Purse")),
+                    new ToolDef("Tool_ShellSatchel", ToolItemManager.GetToolByName("Shell Satchel"))
+                ]
+            },
+            { "Magnetite Dice", [new ToolDef("Tool_MagnetiteDice", ToolItemManager.GetToolByName("Magnetite Dice"))] },
+            { "Scuttlebrace", [new ToolDef("Tool_Scuttlebrace", ToolItemManager.GetToolByName("Scuttlebrace"))] },
+            { "Wallcling", [new ToolDef("Tool_AscendantsGrip", ToolItemManager.GetToolByName("Wallcling"))] },
+            { "Musician Charm", [new ToolDef("Tool_SpiderStrings", ToolItemManager.GetToolByName("Musician Charm"))] },
+            { "Sprintmaster", [new ToolDef("Tool_SilkspeedAnklets", ToolItemManager.GetToolByName("Sprintmaster"))] },
+            { "Thief Charm", [new ToolDef("Tool_ThiefsMark", ToolItemManager.GetToolByName("Thief Charm"))] },
         };
 
         static void ToggleTool(ToolItem tool)
@@ -627,6 +702,7 @@ public class MainPanel : CanvasPanel
                                 {
                                     ToggleTool(toolDefs[i + 1].Item);
                                 }
+
                                 return;
                             }
                         }
@@ -673,11 +749,14 @@ public class MainPanel : CanvasPanel
         }
 
         AppendLabeledTile("ITEMS_ARCHITECTSMELODY", () => PlayerData.instance.HasMelodyArchitect,
-            () => PlayerData.instance.HasMelodyArchitect = !PlayerData.instance.HasMelodyArchitect, image: "Inv_MelodyArchitect");
+            () => PlayerData.instance.HasMelodyArchitect = !PlayerData.instance.HasMelodyArchitect,
+            image: "Inv_MelodyArchitect");
         AppendLabeledTile("ITEMS_VAULTKEEPERSMELODY", () => PlayerData.instance.HasMelodyLibrarian,
-            () => PlayerData.instance.HasMelodyLibrarian = !PlayerData.instance.HasMelodyLibrarian, image: "Inv_MelodyVaultkeeper");
+            () => PlayerData.instance.HasMelodyLibrarian = !PlayerData.instance.HasMelodyLibrarian,
+            image: "Inv_MelodyVaultkeeper");
         AppendLabeledTile("ITEMS_CONDUCTORSMELODY", () => PlayerData.instance.HasMelodyConductor,
-            () => PlayerData.instance.HasMelodyConductor = !PlayerData.instance.HasMelodyConductor, image: "Inv_MelodyConductor");
+            () => PlayerData.instance.HasMelodyConductor = !PlayerData.instance.HasMelodyConductor,
+            image: "Inv_MelodyConductor");
 
         CanvasPanel quillTile = AppendLabeledTile(
             "ITEMS_QUILL",
@@ -762,14 +841,18 @@ public class MainPanel : CanvasPanel
         ]);
 
         AppendSectionHeader("CATEGORY_WORLD");
-        AppendRow(1, 1);
-        AppendBasicControl("WORLD_ALLMAPS", BindableFunctions.UnlockAllMaps);
-        AppendBasicControl("WORLD_ALLFASTTRAVEL", BindableFunctions.UnlockAllFastTravel);
+        AppendRow(1, 1, 1);
+        AppendToggleControl("WORLD_ALLMAPS", () => PlayerData.instance.DebugModAllMaps, BindableFunctions.UnlockAllMaps);
+        AppendToggleControl("WORLD_ALLBELLWAYS", () => PlayerData.instance.DebugModAllBellways,
+            BindableFunctions.UnlockAllBellways);
+        AppendToggleControl("WORLD_ALLVENTRICAS", () => PlayerData.instance.DebugModAllVentricas,
+            BindableFunctions.UnlockAllVentricas);
         AppendRow(1, 1);
         AppendToggleControl("WORLD_DEEPDOCKSBELLWAY", () => PlayerData.instance.UnlockedDocksStation,
             () => PlayerData.instance.UnlockedDocksStation = !PlayerData.instance.UnlockedDocksStation);
         AppendToggleControl("WORLD_FARFIELDSBELLWAY", () => PlayerData.instance.UnlockedBoneforestEastStation,
-            () => PlayerData.instance.UnlockedBoneforestEastStation = !PlayerData.instance.UnlockedBoneforestEastStation);
+            () => PlayerData.instance.UnlockedBoneforestEastStation =
+                !PlayerData.instance.UnlockedBoneforestEastStation);
         AppendRow(1, 1);
         AppendToggleControl("WORLD_GREYMOORBELLWAY", () => PlayerData.instance.UnlockedGreymoorStation,
             () => PlayerData.instance.UnlockedGreymoorStation = !PlayerData.instance.UnlockedGreymoorStation);
@@ -805,6 +888,37 @@ public class MainPanel : CanvasPanel
             () => PlayerData.instance.UnlockedCityBellwayTube = !PlayerData.instance.UnlockedCityBellwayTube);
         AppendToggleControl("WORLD_UNDERWORKSVENTRICA", () => PlayerData.instance.UnlockedUnderTube,
             () => PlayerData.instance.UnlockedUnderTube = !PlayerData.instance.UnlockedUnderTube);
+
+        if (VersionHelper.SeaOfSorrow)
+        {
+            var subhead = AppendSubheading("WORLD_PHARLOOMBAY");
+
+            AppendRow(1, 1);
+            AppendToggleControl("WORLD_ALLISLANDS", () => PlayerData.instance.DebugModAllIslands,
+                BindableFunctions.UnlockAllIslands);
+            AppendToggleControl("WORLD_SEA_SUBSWIMMER", () => PlayerData.instance.UnlockedBaySubmersible,
+                () => PlayerData.instance.UnlockedBaySubmersible = !PlayerData.instance.UnlockedBaySubmersible);
+            AppendRow(1, 1);
+            AppendToggleControl("WORLD_SEA_SHARPSHOALREEF", () => PlayerData.instance.DiscoveredLocation_Reef, 
+                () => PlayerData.instance.DiscoveredLocation_Reef = !PlayerData.instance.DiscoveredLocation_Reef);
+            AppendToggleControl("WORLD_SEA_GAMORGA", () => PlayerData.instance.DiscoveredLocation_Blue, 
+                () => PlayerData.instance.DiscoveredLocation_Blue = !PlayerData.instance.DiscoveredLocation_Blue);
+            AppendRow(1, 1);
+            AppendToggleControl("WORLD_SEA_REELERSRAFT", () => PlayerData.instance.DiscoveredLocation_Raft, 
+                () => PlayerData.instance.DiscoveredLocation_Raft = !PlayerData.instance.DiscoveredLocation_Raft);
+            AppendToggleControl("WORLD_SEA_SCOURERSFORT", () => PlayerData.instance.DiscoveredLocation_Fort, 
+                () => PlayerData.instance.DiscoveredLocation_Fort = !PlayerData.instance.DiscoveredLocation_Fort);
+            AppendRow(1, 1);
+            AppendToggleControl("WORLD_SEA_SALTBREAKMANOR", () => PlayerData.instance.DiscoveredLocation_Mansion, 
+                () => PlayerData.instance.DiscoveredLocation_Mansion = !PlayerData.instance.DiscoveredLocation_Mansion);
+            AppendToggleControl("WORLD_SEA_DROWNEDDEPTHS", () => PlayerData.instance.DiscoveredLocation_DeepCave, 
+                () => PlayerData.instance.DiscoveredLocation_DeepCave = !PlayerData.instance.DiscoveredLocation_DeepCave);
+            AppendRow(1, 1);
+            AppendToggleControl("WORLD_SEA_PILLARS", () => PlayerData.instance.DiscoveredLocation_Pillars, 
+                () => PlayerData.instance.DiscoveredLocation_Pillars = !PlayerData.instance.DiscoveredLocation_Pillars);
+            AppendToggleControl("WORLD_SEA_HATCHERYROCK", () => PlayerData.instance.DiscoveredLocation_Armada, 
+                () => PlayerData.instance.DiscoveredLocation_Armada = !PlayerData.instance.DiscoveredLocation_Armada);
+        }
 
         AppendSectionHeader("CATEGORY_CONSUMABLES");
         AppendRow(1);
@@ -1071,6 +1185,22 @@ public class MainPanel : CanvasPanel
         text.Font = UICommon.trajanBold;
         text.FontSize = SectionHeaderFontSize;
         text.Alignment = TextAnchor.MiddleCenter;
+
+        ResetRow();
+        lastRowCount = 0;
+
+        return text;
+    }
+
+    private CanvasText AppendSubheading(string name)
+    {
+        currentTab.AppendPadding(UICommon.ScaleHeight(2));
+        
+        CanvasText text = currentTab.AppendFixed(new CanvasText(name), SubheaderFontSize);
+        text.Text = Localization.Get(name);
+        text.Font = UICommon.trajanBold;
+        text.FontSize = SubheaderFontSize;
+        text.Alignment = TextAnchor.UpperCenter;
 
         ResetRow();
         lastRowCount = 0;

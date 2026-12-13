@@ -133,36 +133,9 @@ public static partial class BindableFunctions
     [BindableMethod(name = "WORLD_ALLMAPS", category = "CATEGORY_UPGRADES")]
     public static void UnlockAllMaps()
     {
-        if (PlayerData.instance.HasAllMaps)
+        if (PlayerData.instance.DebugModAllMaps)
         {
-            PlayerData.instance.HasAbyssMap = false;
-            PlayerData.instance.HasAqueductMap = false;
-            PlayerData.instance.HasArboriumMap = false;
-            PlayerData.instance.HasBellhartMap = false;
-            PlayerData.instance.HasBoneforestMap = false;
-            PlayerData.instance.HasCitadelUnderstoreMap = false;
-            PlayerData.instance.HasCloverMap = false;
-            PlayerData.instance.HasCogMap = false;
-            PlayerData.instance.HasCoralMap = false;
-            PlayerData.instance.HasCradleMap = false;
-            PlayerData.instance.HasCrawlMap = false;
-            PlayerData.instance.HasDocksMap = false;
-            PlayerData.instance.HasDustpensMap = false;
-            PlayerData.instance.HasGreymoorMap = false;
-            PlayerData.instance.HasHallsMap = false;
-            PlayerData.instance.HasHangMap = false;
-            PlayerData.instance.HasHuntersNestMap = false;
-            PlayerData.instance.HasJudgeStepsMap = false;
-            PlayerData.instance.HasLibraryMap = false;
-            PlayerData.instance.HasMossGrottoMap = false;
-            PlayerData.instance.HasPeakMap = false;
-            PlayerData.instance.HasShellwoodMap = false;
-            PlayerData.instance.HasSlabMap = false;
-            PlayerData.instance.HasSongGateMap = false;
-            PlayerData.instance.HasSwampMap = false;
-            PlayerData.instance.HasWardMap = false;
-            PlayerData.instance.HasWeavehomeMap = false;
-            PlayerData.instance.HasWildsMap = false;
+            PlayerData.instance.DebugModAllMaps = false;
 
             PlayerData.instance.hasQuill = false;
             CollectableItemManager.IncrementVersion();
@@ -171,34 +144,7 @@ public static partial class BindableFunctions
             return;
         }
 
-        PlayerData.instance.HasAbyssMap = true;
-        PlayerData.instance.HasAqueductMap = true;
-        PlayerData.instance.HasArboriumMap = true;
-        PlayerData.instance.HasBellhartMap = true;
-        PlayerData.instance.HasBoneforestMap = true;
-        PlayerData.instance.HasCitadelUnderstoreMap = true;
-        PlayerData.instance.HasCloverMap = true;
-        PlayerData.instance.HasCogMap = true;
-        PlayerData.instance.HasCoralMap = true;
-        PlayerData.instance.HasCradleMap = true;
-        PlayerData.instance.HasCrawlMap = true;
-        PlayerData.instance.HasDocksMap = true;
-        PlayerData.instance.HasDustpensMap = true;
-        PlayerData.instance.HasGreymoorMap = true;
-        PlayerData.instance.HasHallsMap = true;
-        PlayerData.instance.HasHangMap = true;
-        PlayerData.instance.HasHuntersNestMap = true;
-        PlayerData.instance.HasJudgeStepsMap = true;
-        PlayerData.instance.HasLibraryMap = true;
-        PlayerData.instance.HasMossGrottoMap = true;
-        PlayerData.instance.HasPeakMap = true;
-        PlayerData.instance.HasShellwoodMap = true;
-        PlayerData.instance.HasSlabMap = true;
-        PlayerData.instance.HasSongGateMap = true;
-        PlayerData.instance.HasSwampMap = true;
-        PlayerData.instance.HasWardMap = true;
-        PlayerData.instance.HasWeavehomeMap = true;
-        PlayerData.instance.HasWildsMap = true;
+        PlayerData.instance.DebugModAllMaps = true;
 
         PlayerData.instance.hasQuill = true;
         PlayerData.instance.QuillState = 1;
@@ -228,63 +174,56 @@ public static partial class BindableFunctions
     [BindableMethod(name = "WORLD_ALLFASTTRAVEL", category = "CATEGORY_UPGRADES")]
     public static void UnlockAllFastTravel()
     {
-        if (PlayerData.instance.UnlockedAqueductStation
-            && PlayerData.instance.UnlockedBelltownStation
-            && PlayerData.instance.UnlockedBoneforestEastStation
-            && PlayerData.instance.UnlockedCityStation
-            && PlayerData.instance.UnlockedCoralTowerStation
-            && PlayerData.instance.UnlockedDocksStation
-            && PlayerData.instance.UnlockedGreymoorStation
-            && PlayerData.instance.UnlockedPeakStation
-            && PlayerData.instance.UnlockedShadowStation
-            && PlayerData.instance.UnlockedShellwoodStation
-            && PlayerData.instance.UnlockedArboriumTube
-            && PlayerData.instance.UnlockedCityBellwayTube
-            && PlayerData.instance.UnlockedEnclaveTube
-            && PlayerData.instance.UnlockedHangTube
-            && PlayerData.instance.UnlockedSongTube
-            && PlayerData.instance.UnlockedUnderTube)
+        if (PlayerData.instance.DebugModAllFastTravel)
         {
-            PlayerData.instance.UnlockedAqueductStation = false;
-            PlayerData.instance.UnlockedBelltownStation = false;
-            PlayerData.instance.UnlockedBoneforestEastStation = false;
-            PlayerData.instance.UnlockedCityStation = false;
-            PlayerData.instance.UnlockedCoralTowerStation = false;
-            PlayerData.instance.UnlockedDocksStation = false;
-            PlayerData.instance.UnlockedGreymoorStation = false;
-            PlayerData.instance.UnlockedPeakStation = false;
-            PlayerData.instance.UnlockedShadowStation = false;
-            PlayerData.instance.UnlockedShellwoodStation = false;
-
-            PlayerData.instance.UnlockedArboriumTube = false;
-            PlayerData.instance.UnlockedCityBellwayTube = false;
-            PlayerData.instance.UnlockedEnclaveTube = false;
-            PlayerData.instance.UnlockedHangTube = false;
-            PlayerData.instance.UnlockedSongTube = false;
-            PlayerData.instance.UnlockedUnderTube = false;
-
+            PlayerData.instance.DebugModAllFastTravel = false;
             DebugMod.LogConsole("Removed all fast travel");
             return;
         }
 
-        PlayerData.instance.UnlockedAqueductStation = true;
-        PlayerData.instance.UnlockedBelltownStation = true;
-        PlayerData.instance.UnlockedBoneforestEastStation = true;
-        PlayerData.instance.UnlockedCityStation = true;
-        PlayerData.instance.UnlockedCoralTowerStation = true;
-        PlayerData.instance.UnlockedDocksStation = true;
-        PlayerData.instance.UnlockedGreymoorStation = true;
-        PlayerData.instance.UnlockedPeakStation = true;
-        PlayerData.instance.UnlockedShadowStation = true;
-        PlayerData.instance.UnlockedShellwoodStation = true;
-
-        PlayerData.instance.UnlockedArboriumTube = true;
-        PlayerData.instance.UnlockedCityBellwayTube = true;
-        PlayerData.instance.UnlockedEnclaveTube = true;
-        PlayerData.instance.UnlockedHangTube = true;
-        PlayerData.instance.UnlockedSongTube = true;
-        PlayerData.instance.UnlockedUnderTube = true;
-
+        PlayerData.instance.DebugModAllFastTravel = true;
         DebugMod.LogConsole("Unlocked all fast travel");
+    }
+
+    [BindableMethod(name = "WORLD_ALLBELLWAYS", category = "CATEGORY_UPGRADES")]
+    public static void UnlockAllBellways()
+    {
+        if (PlayerData.instance.DebugModAllBellways)
+        {
+            PlayerData.instance.DebugModAllBellways = false;
+            DebugMod.LogConsole("Removed all bellways");
+            return;
+        }
+
+        PlayerData.instance.DebugModAllBellways = true;
+        DebugMod.LogConsole("Unlocked all bellways");
+    }
+
+    [BindableMethod(name = "WORLD_ALLVENTRICAS", category = "CATEGORY_UPGRADES")]
+    public static void UnlockAllVentricas()
+    {
+        if (PlayerData.instance.DebugModAllVentricas)
+        {
+            PlayerData.instance.DebugModAllVentricas = false;
+            DebugMod.LogConsole("Removed all ventricas");
+            return;
+        }
+
+        PlayerData.instance.DebugModAllVentricas = true;
+        DebugMod.LogConsole("Unlocked all ventricas");
+    }
+    
+    [BindableMethod(name = "WORLD_ALLISLANDS", category = "CATEGORY_UPGRADES", requiresGameVersion = 1)]
+    public static void UnlockAllIslands()
+    {
+        if (PlayerData.instance.DebugModAllIslands)
+        {
+            PlayerData.instance.DebugModAllIslands = false;
+            DebugMod.LogConsole("Removed all sea locations");
+            return;
+        }
+
+        PlayerData.instance.DebugModAllIslands = true;
+        DebugMod.LogConsole("Discovered all sea locations");
     }
 }

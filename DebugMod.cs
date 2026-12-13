@@ -111,6 +111,7 @@ public partial class DebugMod : BaseUnityPlugin
             if (attributes.Any())
             {
                 BindableMethod attr = (BindableMethod)attributes[0];
+                if (attr.requiresGameVersion > VersionHelper.Minor) continue;
                 BindAction action = new(attr, method);
                 bindActions.Add(action.Name, action);
                 bindsByMethod.Add(method, action);
