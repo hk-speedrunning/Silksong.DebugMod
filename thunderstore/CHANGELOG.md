@@ -1,5 +1,19 @@
 ## Changelog
 
+### v1.2.3
+
+- Fixed severe breakages when exiting water.
+  - This change should also fix various savestate positioning issues.
+- Added Sea of Sorrow Content:
+  - Location unlocks
+  - Maps
+  - Crests
+  - Tools
+  - Collectables
+  - Scene warps
+- Added `Uncategorized` Warp category for when DebugMod does not have records for new scenes.
+- When running in Proton, Open Folder buttons now use the Linux-native file browser.
+
 ### v1.2.2
 
 - Fixed crashes in Sea of Sorrow (>=1.1.33339)
