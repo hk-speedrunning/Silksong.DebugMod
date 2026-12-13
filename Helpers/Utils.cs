@@ -71,4 +71,15 @@ internal static class Utils
     {
         public string SafeSceneName => (string)mapCacheSceneNameField.GetValue(mapCache);
     }
+    
+    public static void Add<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value, bool condition)
+        where TKey : notnull
+    {
+        if (condition) dict.Add(key, value);
+    }
+
+    public static void Add<T>(this List<T> list, T item, bool condition)
+    {
+        if (condition) list.Add(item);
+    }
 }

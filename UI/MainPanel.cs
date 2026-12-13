@@ -13,6 +13,7 @@ using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine;
+// ReSharper disable AccessToModifiedClosure
 
 namespace DebugMod.UI;
 
@@ -613,6 +614,7 @@ public class MainPanel : CanvasPanel
             },
             { "Shakra Ring", [new ToolDef("Tool_ThrowingRing", ToolItemManager.GetToolByName("Shakra Ring"))] },
             { "Pimpilo", [new ToolDef("Tool_Pimpillo", ToolItemManager.GetToolByName("Pimpilo"))] },
+            { "Dustpilo", [new ToolDef("Tool_Saltpillo", ToolItemManager.GetToolByName("Dustpilo"))], VersionHelper.SeaOfSorrow },
             { "Conch Drill", [new ToolDef("Tool_Conchcutter", ToolItemManager.GetToolByName("Conch Drill"))] },
             {
                 "WebShot", [
@@ -665,9 +667,11 @@ public class MainPanel : CanvasPanel
             { "Quick Sling", [new ToolDef("Tool_QuickSling", ToolItemManager.GetToolByName("Quick Sling"))] },
             { "Maggot Charm", [new ToolDef("Tool_WreathOfPurity", ToolItemManager.GetToolByName("Maggot Charm"))] },
             { "Longneedle", [new ToolDef("Tool_Longclaw", ToolItemManager.GetToolByName("Longneedle"))] },
+            { "Salt Satchel", [new ToolDef("Tool_SaltSatchel", ToolItemManager.GetToolByName("Salt Satchel"))], VersionHelper.SeaOfSorrow },
             { "Wisp Lantern", [new ToolDef("Tool_WispfireLantern", ToolItemManager.GetToolByName("Wisp Lantern"))] },
             { "Flea Charm", [new ToolDef("Tool_EggOfFlealia", ToolItemManager.GetToolByName("Flea Charm"))] },
             { "Pinstress Tool", [new ToolDef("Tool_PinBadge", ToolItemManager.GetToolByName("Pinstress Tool"))] },
+            { "Deep Pearl", [new ToolDef("Tool_DeepPearl", ToolItemManager.GetToolByName("Deep Pearl"))], VersionHelper.SeaOfSorrow },
             // Yellow
             { "Compass", [new ToolDef("Tool_Compass", ToolItemManager.GetToolByName("Compass"))] },
             { "Bone Necklace", [new ToolDef("Tool_ShardPendant", ToolItemManager.GetToolByName("Bone Necklace"))] },
@@ -686,6 +690,7 @@ public class MainPanel : CanvasPanel
             { "Musician Charm", [new ToolDef("Tool_SpiderStrings", ToolItemManager.GetToolByName("Musician Charm"))] },
             { "Sprintmaster", [new ToolDef("Tool_SilkspeedAnklets", ToolItemManager.GetToolByName("Sprintmaster"))] },
             { "Thief Charm", [new ToolDef("Tool_ThiefsMark", ToolItemManager.GetToolByName("Thief Charm"))] },
+            { "Treasure Tracker", [new ToolDef("Tool_Trextant", ToolItemManager.GetToolByName("Treasure Tracker"))], VersionHelper.SeaOfSorrow },
         };
 
         static void ToggleTool(ToolItem tool)
@@ -765,6 +770,21 @@ public class MainPanel : CanvasPanel
         {
             AppendToolTile(ToolKey, ToolDefs, 6);
         }
+
+        if (VersionHelper.SeaOfSorrow)
+        {
+            AppendToolTile("Linecaster", [new ToolDef("Tool_Linecaster", ToolItemManager.GetToolByName("Linecaster"))], 6);
+            AppendLabeledTile("Lava Lure", () => PlayerData.instance.hasLavaLure,
+                () => PlayerData.instance.hasLavaLure = !PlayerData.instance.hasLavaLure,
+                image: "Tool_LavaLure", includeLabel: false, defaultRowWidth: 6
+            );
+            AppendLabeledTile("Lifeblood Lure", () => PlayerData.instance.HasLocketLure,
+                () => PlayerData.instance.HasLocketLure = !PlayerData.instance.HasLocketLure,
+                image: "Tool_LifebloodLure", includeLabel: false, defaultRowWidth: 6
+            );
+            
+        }
+        
 
         AppendSectionHeader("CATEGORY_ITEMS");
 
@@ -937,7 +957,7 @@ public class MainPanel : CanvasPanel
 
         if (VersionHelper.SeaOfSorrow)
         {
-            var subhead = AppendSubheading("WORLD_PHARLOOMBAY");
+            AppendSubheading("WORLD_PHARLOOMBAY");
 
             AppendRow(1, 1);
             AppendToggleControl("WORLD_ALLISLANDS", () => PlayerData.instance.DebugModAllIslands,
@@ -999,22 +1019,24 @@ public class MainPanel : CanvasPanel
         }
 
         List<(string, string, string)> consumables =
-        [
-            ("Simple Key", "CONSUMABLES_SIMPLEKEY", "Inv_SimpleKey"),
-            ("Crest Socket Unlocker", "CONSUMABLES_MEMORYLOCKET", "Inv_MemoryLocket"),
-            ("Tool Metal", "CONSUMABLES_CRAFTMETAL", "Inv_Craftmetal"),
-            ("Pale_Oil", "CONSUMABLES_PALEOIL", "Inv_PaleOil"),
-            ("Rosary_Set_Frayed", "CONSUMABLES_FRAYEDROSARYSTRING", "Inv_RosaryString1"),
-            ("Silk Grub", "CONSUMABLES_SILKEATER", "Inv_Silkeater"),
-            ("Rosary_Set_Small", "CONSUMABLES_ROSARYSTRING", "Inv_RosaryString2"),
-            ("Fixer Idol", "CONSUMABLES_HORNETSTATUETTE", "Inv_ShardStatue"),
-            ("Rosary_Set_Medium", "CONSUMABLES_ROSARYNECKLACE", "Inv_RosaryString3"),
-            ("Shard Pouch", "CONSUMABLES_SHARDBUNDLE", "Inv_ShardBundle"),
-            ("Rosary_Set_Large", "CONSUMABLES_HEAVYROSARYNECKLACE", "Inv_RosaryString4"),
-            ("Great Shard", "CONSUMABLES_BEASTSHARD", "Inv_ShardBeast"),
-            ("Rosary_Set_Huge_White", "CONSUMABLES_PALEROSARYNECKLACE", "Inv_RosaryString5"),
-            ("Pristine Core", "CONSUMABLES_PRISTINECORE", "Inv_ShardCore"),
-        ];
+            new()
+            {
+                ("Simple Key", "CONSUMABLES_SIMPLEKEY", "Inv_SimpleKey"),
+                ("Crest Socket Unlocker", "CONSUMABLES_MEMORYLOCKET", "Inv_MemoryLocket"),
+                ("Tool Metal", "CONSUMABLES_CRAFTMETAL", "Inv_Craftmetal"),
+                ("Pale_Oil", "CONSUMABLES_PALEOIL", "Inv_PaleOil"),
+                ("Rosary_Set_Frayed", "CONSUMABLES_FRAYEDROSARYSTRING", "Inv_RosaryString1"),
+                ("Silk Grub", "CONSUMABLES_SILKEATER", "Inv_Silkeater"),
+                ("Rosary_Set_Small", "CONSUMABLES_ROSARYSTRING", "Inv_RosaryString2"),
+                ("Fixer Idol", "CONSUMABLES_HORNETSTATUETTE", "Inv_ShardStatue"),
+                ("Rosary_Set_Medium", "CONSUMABLES_ROSARYNECKLACE", "Inv_RosaryString3"),
+                ("Shard Pouch", "CONSUMABLES_SHARDBUNDLE", "Inv_ShardBundle"),
+                ("Rosary_Set_Large", "CONSUMABLES_HEAVYROSARYNECKLACE", "Inv_RosaryString4"),
+                ("Great Shard", "CONSUMABLES_BEASTSHARD", "Inv_ShardBeast"),
+                ("Rosary_Set_Huge_White", "CONSUMABLES_PALEROSARYNECKLACE", "Inv_RosaryString5"),
+                ("Pristine Core", "CONSUMABLES_PRISTINECORE", "Inv_ShardCore"),
+                { ("Rosary_Set_Huge_Pearl", "CONSUMABLES_PEARL", "Inv_PearlCluster"), VersionHelper.SeaOfSorrow },
+            };
 
         foreach ((string name, string displayName, string iconName) in consumables)
         {
