@@ -320,6 +320,13 @@ public class GUIController : MonoBehaviour
                 DebugMod.noclipPos = DebugMod.RefKnight.transform.position;
                 DebugMod.RefKnight.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezePosition;
             }
+
+            // Noclip causes issues with water (OnTriggerExit2D gets skipped, causing you to swim in air and other weirdness)
+            SurfaceWaterRegion insideRegion = HeroController.instance.GetComponent<HeroWaterController>().insideRegion;
+            if (insideRegion)
+            {
+                insideRegion.OnTriggerExit2D(HeroController.instance.GetComponent<BoxCollider2D>());
+            }
         }
 
         if (DebugMod.heroColliderDisabled)

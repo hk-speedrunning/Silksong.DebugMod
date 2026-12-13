@@ -56,15 +56,22 @@ public static partial class BasePatches
         }
     }
 
-    // Prevents clipping through water when invincible
+    // Prevents clipping through water when invincible, and prevent water-related issues with noclip
     [HarmonyPatch(typeof(SurfaceWaterRegion), nameof(SurfaceWaterRegion.OnTriggerEnter2D))]
     [HarmonyPrefix]
-    private static void OnTriggerEnter2D_Prefix(Collider2D collision)
+    private static bool OnTriggerEnter2D_Prefix(Collider2D collision)
     {
+        if (DebugMod.noclip)
+        {
+            return false;
+        }
+
         if (collision.gameObject.GetComponent<HeroController>() && DebugMod.Invincible)
         {
             PlayerData.instance.isInvincible = false;
         }
+
+        return true;
     }
 
     [HarmonyPatch(typeof(SurfaceWaterRegion), nameof(SurfaceWaterRegion.OnTriggerEnter2D))]
