@@ -27,7 +27,7 @@ public static class SceneWatcher
         if (checkSceneManager && Object.FindObjectsByType<CustomSceneManager>(FindObjectsSortMode.None)
                 .Any(m => m.gameObject.scene == scene))
         {
-            scenesWithManager.Add(scene, d.id);
+            scenesWithManager.TryAdd(scene, d.id);
         }
     }
 
