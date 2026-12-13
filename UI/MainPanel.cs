@@ -6,10 +6,12 @@ using DebugMod.UI.Canvas;
 using DebugMod.UI.CommandPalette;
 using DebugMod.UI.Dialogs;
 using GlobalSettings;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -1118,12 +1120,22 @@ public class MainPanel : CanvasPanel
 
     private static void OpenFolder(string path)
     {
+        path = Path.GetFullPath(path); // Make slashes consistent
+        
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
             ProcessStartInfo info = new("xdg-open");
             info.ArgumentList.Add(path);
             info.UseShellExecute = false; // required if setting environment variables
             info.EnvironmentVariables.Remove("LD_PRELOAD");
+            Process.Start(info);
+            return;
+        }
+
+        // Detect running under proton based on path, use parent system's file browser if so
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && Application.persistentDataPath.StartsWith("C:/users/steamuser/"))
+        {
+            ProcessStartInfo info = new("winebrowser") { Arguments = $"\"{path}\"", UseShellExecute = false };
             Process.Start(info);
             return;
         }
