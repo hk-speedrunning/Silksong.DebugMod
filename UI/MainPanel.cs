@@ -6,7 +6,6 @@ using DebugMod.UI.Canvas;
 using DebugMod.UI.CommandPalette;
 using DebugMod.UI.Dialogs;
 using GlobalSettings;
-using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

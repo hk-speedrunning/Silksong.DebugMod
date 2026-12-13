@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using DebugMod.UI;
+﻿using DebugMod.UI;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DebugMod.MonoBehaviours;

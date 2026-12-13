@@ -1,7 +1,6 @@
 ﻿using DebugMod.Helpers;
 using DebugMod.UI;
 using DebugMod.UI.Canvas;
-using HarmonyLib;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using System;

@@ -1,5 +1,5 @@
-using DebugMod.Keybinds;
 using DebugMod.Helpers;
+using DebugMod.Keybinds;
 
 namespace DebugMod;
 

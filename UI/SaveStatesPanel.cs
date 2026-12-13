@@ -3,7 +3,6 @@ using DebugMod.SaveStates;
 using DebugMod.UI.Canvas;
 using DebugMod.UI.Dialogs;
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace DebugMod.UI;

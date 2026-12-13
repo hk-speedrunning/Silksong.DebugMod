@@ -1,5 +1,4 @@
-﻿using HarmonyLib;
-using InControl;
+﻿using InControl;
 using System;
 using System.Collections;
 using UnityEngine;

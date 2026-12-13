@@ -1,5 +1,4 @@
-﻿using DebugMod.Helpers;
-using DebugMod.Keybinds;
+﻿using DebugMod.Keybinds;
 using DebugMod.Patches;
 using DebugMod.UI.Canvas;
 using DebugMod.UI.Dialogs;
