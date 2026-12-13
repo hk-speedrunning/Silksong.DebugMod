@@ -28,6 +28,9 @@ public static class HudHelper
         {
             if (fsm.FsmName == "health_display")
             {
+                // Fixes issues on Sea of Sorrow
+                fsm.enabled = true;
+
                 if (fsm.gameObject.activeSelf)
                 {
                     fsm.fsm.OnEnable();
