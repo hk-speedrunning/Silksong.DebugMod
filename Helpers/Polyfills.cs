@@ -11,6 +11,7 @@ internal static class Polyfills
     internal static void AutoEquipCrest(ToolCrest crest, bool removeTools)
     {
         if (!crest) crest = ToolItemManager.GetCrestByName(PlayerData.instance.PreviousCrestID);
+        if (!crest.IsVisible) crest = null;
         if (!crest) crest = ToolItemManager.GetAllCrests().FirstOrDefault(c => c.IsVisible);
         if (!crest) return;
 

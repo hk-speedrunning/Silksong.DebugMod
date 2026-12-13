@@ -503,10 +503,56 @@ public class MainPanel : CanvasPanel
                 () => crest.IsUnlocked,
                 () => ToggleCrest(crest),
                 includeLabel: false,
-                defaultRowWidth: 4
+                defaultRowWidth: VersionHelper.SeaOfSorrow ? 5 : 4
             );
 
             tile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"Crest_{name}"]);
+        }
+
+        if (VersionHelper.SeaOfSorrow)
+        {
+            List<string> seafarerTiers = ["Seafarer", "Seafarer_v2"];
+            
+            CanvasPanel seafarerTile = null;
+            seafarerTile = AppendLabeledTile("CRESTS_SEAFARER", () =>
+                {
+                    for (int i = seafarerTiers.Count - 1; i >= 0; i--)
+                    {
+                        ToolCrest crest = ToolItemManager.GetCrestByName(seafarerTiers[i]);
+                        if (crest.IsUnlocked)
+                        {
+                            seafarerTile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"Crest_{seafarerTiers[i]}"]);
+                            return true;
+                        }
+                    }
+                    
+                    seafarerTile.Get<CanvasImage>("Icon").SetImage(UICommon.images["Crest_Seafarer"]);
+                    return false;
+                },
+                () =>
+                {
+                    var crest1 = ToolItemManager.GetCrestByName("Seafarer");
+                    var crest2 = ToolItemManager.GetCrestByName("Seafarer_v2");
+
+                    if (!crest1.IsUnlocked)
+                    {
+                        ToggleCrest(crest1);
+                    } else if (!crest2.IsUnlocked)
+                    {
+                        ToggleCrest(crest2);
+                        if (PlayerData.instance.CurrentCrestID.StartsWith("Seafarer"))
+                        {
+                            Polyfills.AutoEquipCrest(crest2, false);
+                        }
+                    }
+                    else
+                    {
+                        ToggleCrest(crest1);
+                        ToggleCrest(crest2);
+                    }
+                },
+                includeLabel: false
+                );
         }
 
         CanvasPanel vesticrestTile = null;
