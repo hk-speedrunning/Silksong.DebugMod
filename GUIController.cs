@@ -322,7 +322,7 @@ public class GUIController : MonoBehaviour
             }
 
             // Noclip causes issues with water (OnTriggerExit2D gets skipped, causing you to swim in air and other weirdness)
-            SurfaceWaterRegion insideRegion = HeroController.instance.GetComponent<HeroWaterController>().insideRegion;
+            SurfaceWaterRegion insideRegion = HeroController.instance.GetComponent<HeroWaterController>().SafeInsideRegion;
             if (insideRegion)
             {
                 insideRegion.OnTriggerExit2D(HeroController.instance.GetComponent<BoxCollider2D>());

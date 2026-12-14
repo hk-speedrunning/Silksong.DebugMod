@@ -5,14 +5,15 @@ using System.Reflection;
 
 namespace DebugMod.Helpers;
 
+#nullable enable
+
 internal static class Polyfills
 {
     // Rewritten ToolItemManager.AutoEquip() for game versions where it doesn't exist
     internal static void AutoEquipCrest(ToolCrest crest, bool removeTools)
     {
         if (!crest) crest = ToolItemManager.GetCrestByName(PlayerData.instance.PreviousCrestID);
-        if (!crest.IsVisible) crest = null;
-        if (!crest) crest = ToolItemManager.GetAllCrests().FirstOrDefault(c => c.IsVisible);
+        if (!crest || !crest.IsVisible) crest = ToolItemManager.GetAllCrests().FirstOrDefault(c => c.IsVisible);
         if (!crest) return;
 
         if (crest.name != PlayerData.instance.CurrentCrestID)
@@ -52,5 +53,12 @@ internal static class Polyfills
     internal static void HeroWaterController_ExitedWater(HeroWaterController instance)
     {
         exitedWaterMethod.Invoke(instance, exitedWaterHasExtraArg ? [true, false] : [true]);
+    }
+    
+    private static readonly FieldInfo? heroWcInsideRegionField = typeof(HeroWaterController)
+        .GetField(nameof(HeroWaterController.insideRegion), BindingFlags.NonPublic | BindingFlags.Instance);
+    extension(HeroWaterController instance)
+    {
+        public SurfaceWaterRegion? SafeInsideRegion => heroWcInsideRegionField?.GetValue(instance) as SurfaceWaterRegion;
     }
 }
