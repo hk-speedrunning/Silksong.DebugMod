@@ -46,7 +46,14 @@ public static class CommandPaletteCommands
 
         foreach ((string area, List<string> scenes) in scenesByArea.Value)
         {
-            foreach (string scene in scenes) uncategorizedScenes.Remove(scene);
+            List<string> toAdd = [.. scenes.Where(teleportMap.ContainsKey)];
+            if (toAdd.Count == 0) continue;
+            
+            foreach (string scene in toAdd)
+            {
+                if (!uncategorizedScenes.Contains(scene)) { continue; }
+                uncategorizedScenes.Remove(scene);
+            }
             
             yield return new CommandPaletteItem.SubmenuItem(area, () => scenes.Select(scene =>
                 new CommandPaletteItem.SubmenuItem(
