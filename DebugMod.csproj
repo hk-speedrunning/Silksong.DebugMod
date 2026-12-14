@@ -4,6 +4,8 @@
       Imports silksong path properties only if present in order to allow CI builds. The file should be gitignored.
       If you are checking out from git and need to create a new one, you can use `dotnet new silksongpath` to generate one.
     -->
+	
+	  <!-- EXTRA: Add an <ItemGroup> w/ <PluginFolderPath Include="/path/to/folder" /> for each folder to copy to. -->
     <Import Condition="Exists('SilksongPath.props')" Project="SilksongPath.props" />
 
   <PropertyGroup>
@@ -68,24 +70,24 @@
     <Content Include=".config\dotnet-tools.json" />
   </ItemGroup>
 
-  <Target Name="CopyAndPackageMod" AfterTargets="PostBuildEvent">
-    <ItemGroup>
-      <Binaries Include="$(TargetPath)" LocalDir="/" PackDir="/plugins" />
-      <Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/plugins" />
-      <Binaries Include="$(ProjectDir)/languages/*.json" LocalDir="languages" PackDir="plugins/languages" />
-    </ItemGroup>
+	<ItemGroup>
+		<Binaries Include="$(TargetPath)" LocalDir="/" PackDir="/plugins" />
+		<Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/plugins" />
+		<Binaries Include="$(ProjectDir)/languages/*.json" LocalDir="languages" PackDir="plugins/languages" />
+	</ItemGroup>
+
+  <Target Name="PackageThunderstore" AfterTargets="PostBuildEvent">
     <PropertyGroup>
       <ThunderstoreDir>$(ProjectDir)/thunderstore</ThunderstoreDir>
     </PropertyGroup>
-    <Copy SourceFiles="@(Binaries)" DestinationFolder="$(SilksongPluginsFolder)/hk_speedrunning-$(AssemblyTitle)/%(Binaries.LocalDir)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')" />
-    <RemoveDir Directories="$(ThunderstoreDir)/temp;$(ThunderstoreDir)/dist" />
+		<RemoveDir Directories="$(ThunderstoreDir)/temp;$(ThunderstoreDir)/dist" />
     <MakeDir Directories="$(ThunderstoreDir)/temp" />
     <Copy SourceFiles="@(Binaries)" DestinationFolder="$(ThunderstoreDir)/temp/%(Binaries.PackDir)" />
     <Exec Command="dotnet tool restore" />
     <Exec Command="dotnet tcli build --config-path &quot;$(ThunderstoreDir)/thunderstore.toml&quot; --package-name &quot;$(AssemblyTitle)&quot; --package-version $(Version)" StandardOutputImportance="High" StandardErrorImportance="High" />
   </Target>
     
-  <Target Name="CreateReleaseZip" AfterTargets="PostBuildEvent">
+  <Target Name="PackageManual" AfterTargets="PostBuildEvent">
       <RemoveDir Directories="$(IntermediateOutputPath)/archive" />
       <Copy SourceFiles="@(Binaries)" DestinationFolder="$(IntermediateOutputPath)/archive/$(TargetName)/%(Binaries.LocalDir)" />
 
@@ -94,16 +96,27 @@
         <!-- Use Thunderstore for now, since the silksong-modding GitHub is blocked. Ideally this would be on NuGet -->
         <!--ModlistUrl>https://github.com/silksong-modding/Silksong.ModList/releases/download/v$(ModlistVersion)/silksong_modding-Modlist-$(ModlistVersion).zip/</ModlistUrl-->
         <ModlistUrl>https://thunderstore.io/package/download/silksong_modding/Modlist/$(ModlistVersion)/</ModlistUrl>
+				<ExportFolder>$(ThunderstoreDir)/manual</ExportFolder>
       </PropertyGroup>
       <DownloadFile Condition="!Exists('$(IntermediateOutputPath)/Silksong.Modlist.$(ModlistVersion).zip')" SourceUrl="$(ModlistUrl)" DestinationFolder="$(IntermediateOutputPath)" DestinationFileName="Silksong.Modlist.$(ModlistVersion).zip" />
       <Unzip SourceFiles="$(IntermediateOutputPath)/Silksong.Modlist.$(ModlistVersion).zip" DestinationFolder="$(IntermediateOutputPath)/archive/Silksong.Modlist" />
-
-      <PropertyGroup>
-        <ExportFolder>$(ThunderstoreDir)/manual</ExportFolder>
-      </PropertyGroup>
+		
       <MakeDir Directories="$(ExportFolder)" />
       <Delete Files="$(ExportFolder)/$(TargetName)_MANUAL.zip" /> 
       <ZipDirectory SourceDirectory="$(IntermediateOutputPath)/archive" DestinationFile="$(ExportFolder)/$(TargetName)_MANUAL.zip" Overwrite="True" />
   </Target>
-    
+
+	<ItemGroup>
+		<!-- Add the standard SilksongPluginsFolder defined in SilksongPath.props -->
+		<PluginFolderPath Include="$(SilksongPluginsFolder)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')" />
+	</ItemGroup>
+
+	<!-- Copy the mod to all folders specified -->
+	<Target Name="CopyMod" AfterTargets="PostBuildEvent" Outputs="%(PluginFolderPath.Identity)">
+		<PropertyGroup>
+			<Destination>%(PluginFolderPath.Identity)</Destination>
+		</PropertyGroup>
+		<Message Importance="high" Text="Copying plugin files to $(Destination)"/>
+		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(Destination)/hk_speedrunning-$(AssemblyTitle)/%(Binaries.LocalDir)" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
+	</Target>
 </Project>
