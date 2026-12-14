@@ -29,11 +29,11 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Infinite Jump set to " + PlayerData.instance.infiniteAirJump.ToString().ToUpper());
     }
 
-    [BindableMethod(name = "CHEATS_INFINITESILK", category = "CATEGORY_CHEATS")]
-    public static void ToggleInfiniteSilk()
+    [BindableMethod(name = "CHEATS_INFINITESOUL", category = "CATEGORY_CHEATS")]
+    public static void ToggleInfiniteSoul()
     {
-        DebugMod.infiniteSilk = !DebugMod.infiniteSilk;
-        DebugMod.LogConsole("Infinite Silk set to " + DebugMod.infiniteSilk.ToString().ToUpper());
+        DebugMod.infiniteSoul = !DebugMod.infiniteSoul;
+        DebugMod.LogConsole("Infinite Soul set to " + DebugMod.infiniteSoul.ToString().ToUpper());
     }
 
     [BindableMethod(name = "CHEATS_INFINITEHP", category = "CATEGORY_CHEATS")]

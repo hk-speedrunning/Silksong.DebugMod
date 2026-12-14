@@ -159,7 +159,7 @@ public static partial class BindableFunctions
         DebugMod.HC.vignette.enabled = true;
         EnemiesPanel.hpBars = false;
         pd.infiniteAirJump = false;
-        DebugMod.infiniteSilk = false;
+        DebugMod.infiniteSoul = false;
         DebugMod.infiniteHP = false;
         pd.isInvincible = false;
 

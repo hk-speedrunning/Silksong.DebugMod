@@ -73,9 +73,9 @@ public static partial class BasePatches
 
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeMP))]
     [HarmonyPrefix]
-    private static void TakeSilk(ref int amount)
+    private static void TakeSoul(ref int amount)
     {
-        if (DebugMod.infiniteSilk)
+        if (DebugMod.infiniteSoul)
         {
             amount = 0;
         }

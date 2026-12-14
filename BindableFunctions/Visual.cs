@@ -103,7 +103,7 @@ public static partial class BindableFunctions
         else
         {
             GameCameras.instance.hudCanvas.SetActive(true);
-            HudHelper.RefreshSpool();
+            HudHelper.RefreshVessels();
             DebugMod.LogConsole("Enabling HUD");
         }
     }

@@ -38,7 +38,7 @@ public static class HudHelper
         }
     }
 
-    public static void RefreshSpool()
+    public static void RefreshVessels()
     {
         GameCameras.instance.soulOrbFSM.SendEvent(PlayerData.instance.MPCharge < PlayerData.instance.maxMP ? "MP DRAIN" : "MP SET");
 

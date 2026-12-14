@@ -6,7 +6,7 @@ namespace DebugMod;
 
 public static partial class BindableFunctions
 {
-    [BindableMethod(name = "MASKSANDSPOOLS_GIVEMASK", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_GIVEMASK", category = "CATEGORY_MASKSANDVESSELS")]
     public static void GiveMask()
     {
         if (PlayerData.instance.maxHealthBase < 10)
@@ -23,23 +23,23 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_GIVESPOOL", category = "CATEGORY_MASKSANDSPOOLS")]
-    public static void GiveSpool()
+    [BindableMethod(name = "MASKSANDVESSELS_GIVEVESSEL", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void GiveVessel()
     {
         if (PlayerData.instance.MPReserveMax < 99)
         {
             PlayerData.instance.SetInt(nameof(PlayerData.MPReserveMax), PlayerData.instance.MPReserveMax + 33);
-            HudHelper.RefreshSpool();
+            HudHelper.RefreshVessels();
 
-            DebugMod.LogConsole("Added spool");
+            DebugMod.LogConsole("Added soul vessel");
         }
         else
         {
-            DebugMod.LogConsole("You have the maximum number of spools");
+            DebugMod.LogConsole("You have the maximum number of soul vessels");
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_TAKEMASK", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_TAKEMASK", category = "CATEGORY_MASKSANDVESSELS")]
     public static void TakeAwayMask()
     {
         if (PlayerData.instance.maxHealthBase > 1)
@@ -57,24 +57,24 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_TAKESPOOL", category = "CATEGORY_MASKSANDSPOOLS")]
-    public static void TakeAwaySpool()
+    [BindableMethod(name = "MASKSANDVESSELS_TAKEVESSEL", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void TakeAwayVessel()
     {
         if (PlayerData.instance.MPReserveMax > 0)
         {
             PlayerData.instance.SetInt(nameof(PlayerData.MPReserveMax), PlayerData.instance.MPReserveMax - 33);
             PlayerData.instance.MPReserve = Math.Min(PlayerData.instance.MPReserve, PlayerData.instance.MPReserveMax);
-            HudHelper.RefreshSpool();
+            HudHelper.RefreshVessels();
 
-            DebugMod.LogConsole("Removed spool");
+            DebugMod.LogConsole("Removed soul vessel");
         }
         else
         {
-            DebugMod.LogConsole("You have the minimum number of spools");
+            DebugMod.LogConsole("You have the minimum number of soul vessels");
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_GIVEMASKSHARD", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_GIVEMASKSHARD", category = "CATEGORY_MASKSANDVESSELS")]
     public static void GiveMaskShard()
     {
         if (PlayerData.instance.heartPieces < 3)
@@ -89,7 +89,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_TAKEMASKSHARD", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_TAKEMASKSHARD", category = "CATEGORY_MASKSANDVESSELS")]
     public static void TakeMaskShard()
     {
         if (PlayerData.instance.heartPieces > 0)
@@ -104,33 +104,33 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_GIVESPOOLFRAGMENT", category = "CATEGORY_MASKSANDSPOOLS")]
-    public static void GiveSpoolFragment()
+    [BindableMethod(name = "MASKSANDVESSELS_GIVEVESSELFRAGMENT", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void GiveVesselFragment()
     {
         if (PlayerData.instance.vesselFragments < 2)
         {
             PlayerData.instance.IncrementInt(nameof(PlayerData.vesselFragments));
-            DebugMod.LogConsole("Added spool fragment");
+            DebugMod.LogConsole("Added vessel fragment");
         }
         else
         {
             PlayerData.instance.SetInt(nameof(PlayerData.vesselFragments), 0);
-            GiveSpool();
+            GiveVessel();
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_TAKESPOOLFRAGMENT", category = "CATEGORY_MASKSANDSPOOLS")]
-    public static void TakeSpoolFragment()
+    [BindableMethod(name = "MASKSANDVESSELS_TAKEVESSELFRAGMENT", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void TakeVesselFragment()
     {
         if (PlayerData.instance.vesselFragments > 0)
         {
             PlayerData.instance.DecrementInt(nameof(PlayerData.vesselFragments));
-            DebugMod.LogConsole("Removed spool fragment");
+            DebugMod.LogConsole("Removed vessel fragment");
         }
         else
         {
             PlayerData.instance.SetInt(nameof(PlayerData.vesselFragments), 2);
-            TakeAwaySpool();
+            TakeAwayVessel();
         }
     }
 
@@ -157,7 +157,7 @@ public static partial class BindableFunctions
         return true;
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_ADDHEALTH", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_ADDHEALTH", category = "CATEGORY_MASKSANDVESSELS")]
     public static void AddHealth()
     {
         if (CanModifyHealth(PlayerData.instance.health + 1))
@@ -169,7 +169,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_TAKEHEALTH", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_TAKEHEALTH", category = "CATEGORY_MASKSANDVESSELS")]
     public static void TakeHealth()
     {
         if (CanModifyHealth(PlayerData.instance.health - 1))
@@ -181,23 +181,23 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_ADDSILK", category = "CATEGORY_MASKSANDSPOOLS")]
-    public static void AddSilk()
+    [BindableMethod(name = "MASKSANDVESSELS_ADDSOUL", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void AddSoul()
     {
         HeroController.instance.AddMPCharge(33);
 
-        DebugMod.LogConsole("Added silk");
+        DebugMod.LogConsole("Added soul");
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_TAKESILK", category = "CATEGORY_MASKSANDSPOOLS")]
-    public static void TakeSilk()
+    [BindableMethod(name = "MASKSANDVESSELS_TAKESOUL", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void TakeSoul()
     {
         HeroController.instance.TakeMP(33);
 
-        DebugMod.LogConsole("Attempting to take silk");
+        DebugMod.LogConsole("Attempting to take soul");
     }
 
-    [BindableMethod(name = "MASKSANDSPOOLS_ADDLIFEBLOOD", category = "CATEGORY_MASKSANDSPOOLS")]
+    [BindableMethod(name = "MASKSANDVESSELS_ADDLIFEBLOOD", category = "CATEGORY_MASKSANDVESSELS")]
     public static void Lifeblood()
     {
         EventRegister.SendEvent("ADD BLUE HEALTH");

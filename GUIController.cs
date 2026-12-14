@@ -220,7 +220,7 @@ public class GUIController : MonoBehaviour
 
         KeybindManager.HandleKeybinds(textInputActive: CanvasTextField.AnyFieldFocused || CommandPaletteController.IsOpen);
 
-        if (DebugMod.infiniteSilk
+        if (DebugMod.infiniteSoul
             && PlayerData.instance.MPCharge < PlayerData.instance.maxMP
             && PlayerData.instance.health > 0
             && HeroController.instance != null

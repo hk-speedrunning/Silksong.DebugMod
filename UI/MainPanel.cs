@@ -39,9 +39,8 @@ public class MainPanel : CanvasPanel
         "CATEGORY_ENEMIES",
         "CATEGORY_SKILLS",
         "CATEGORY_UPGRADES",
-        "CATEGORY_TOOLS",
         "CATEGORY_CONSUMABLES",
-        "CATEGORY_MASKSANDSPOOLS",
+        "CATEGORY_MASKSANDVESSELS",
         "CATEGORY_VISUAL",
         "CATEGORY_MISC"
     ];
@@ -82,7 +81,7 @@ public class MainPanel : CanvasPanel
             BindableFunctions.ToggleInfiniteJump);
         AppendRow(1, 1, 1);
         AppendToggleControl("CHEATS_INFINITEHP", () => DebugMod.infiniteHP, BindableFunctions.ToggleInfiniteHP);
-        AppendToggleControl("CHEATS_INFINITESILK", () => DebugMod.infiniteSilk, BindableFunctions.ToggleInfiniteSilk);
+        AppendToggleControl("CHEATS_INFINITESOUL", () => DebugMod.infiniteSoul, BindableFunctions.ToggleInfiniteSoul);
         AppendRow(2, 1);
         AppendToggleControl("CHEATS_TOGGLEHEROCOLLIDER", () => DebugMod.heroColliderDisabled,
             BindableFunctions.ToggleHeroCollider);
@@ -284,8 +283,8 @@ public class MainPanel : CanvasPanel
 
         AppendSectionHeader("CATEGORY_UPGRADES");
         AppendTileRow(2);
-        CanvasPanel nailTile = AppendIncrementTile("UPGRADES_NEEDLEDAMAGE", () => PlayerData.instance.nailDamage + DebugMod.extraNailDamage, SetNailDamage, "Nail_0",
-            customAdd: BindableFunctions.IncreaseNeedleDamage, customRemove: BindableFunctions.DecreaseNeedleDamage);
+        CanvasPanel nailTile = AppendIncrementTile("UPGRADES_NAILDAMAGE", () => PlayerData.instance.nailDamage + DebugMod.extraNailDamage, SetNailDamage, "Nail_0",
+            customAdd: BindableFunctions.IncreaseNailDamage, customRemove: BindableFunctions.DecreaseNailDamage);
         nailTile.OnUpdate += () => nailTile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"Nail_{PlayerData.instance.nailSmithUpgrades}"]);
 
         static void SetNailDamage(int value)
@@ -299,9 +298,9 @@ public class MainPanel : CanvasPanel
         AppendIncrementTile("HK_UPGRADES_NOTCHES", () => PlayerData.instance.charmSlots,
             value => PlayerData.instance.SetInt(nameof(PlayerData.charmSlots), value), "Charm_Notch", min: 3, max: 11);
 
-        AppendSectionHeader("CATEGORY_MASKSANDSPOOLS");
+        AppendSectionHeader("CATEGORY_MASKSANDVESSELS");
         AppendTileRow(2);
-        AppendIncrementTile("MASKSANDSPOOLS_MASKS", () => PlayerData.instance.maxHealth, SetMaxHealth,
+        AppendIncrementTile("MASKSANDVESSELS_MASKS", () => PlayerData.instance.maxHealth, SetMaxHealth,
             image: "Inv_Mask", min: 1, max: 10);
 
         static void SetMaxHealth(int value)
@@ -321,25 +320,25 @@ public class MainPanel : CanvasPanel
             HudHelper.RefreshMasks();
         }
 
-        AppendIncrementTile("MASKSANDSPOOLS_SPOOLS", () => PlayerData.instance.MPReserveMax / 33, SetMaxSilk, image: "Inv_Spool",
+        AppendIncrementTile("MASKSANDVESSELS_VESSELS", () => PlayerData.instance.MPReserveMax / 33, SetMaxVessels, image: "Inv_Vessel",
             max: 3);
 
-        static void SetMaxSilk(int value)
+        static void SetMaxVessels(int value)
         {
             PlayerData.instance.SetInt(nameof(PlayerData.MPReserveMax), value * 33);
             PlayerData.instance.MPReserve = Math.Min(PlayerData.instance.MPReserve, PlayerData.instance.MPReserveMax);
-            HudHelper.RefreshSpool();
+            HudHelper.RefreshVessels();
         }
 
         AppendTileRow(2);
-        AppendIncrementTile("MASKSANDSPOOLS_MASKSHARDS", () => PlayerData.instance.heartPieces,
+        AppendIncrementTile("MASKSANDVESSELS_MASKSHARDS", () => PlayerData.instance.heartPieces,
             value => PlayerData.instance.SetInt(nameof(PlayerData.heartPieces), value), "Inv_MaskShard", max: 3,
             customAdd: BindableFunctions.GiveMaskShard, customRemove: BindableFunctions.TakeMaskShard);
-        AppendIncrementTile("MASKSANDSPOOLS_SPOOLFRAGMENTS", () => PlayerData.instance.vesselFragments,
-            value => PlayerData.instance.SetInt(nameof(PlayerData.vesselFragments), value), "Inv_SpoolFragment", max: 2,
-            customAdd: BindableFunctions.GiveSpoolFragment, customRemove: BindableFunctions.TakeSpoolFragment);
+        AppendIncrementTile("MASKSANDVESSELS_VESSELFRAGMENTS", () => PlayerData.instance.vesselFragments,
+            value => PlayerData.instance.SetInt(nameof(PlayerData.vesselFragments), value), "Inv_VesselFragment", max: 2,
+            customAdd: BindableFunctions.GiveVesselFragment, customRemove: BindableFunctions.TakeVesselFragment);
         AppendTileRow(3);
-        AppendIncrementTile("MASKSANDSPOOLS_HEALTH", () => PlayerData.instance.health, SetHealth, image: "Inv_Health",
+        AppendIncrementTile("MASKSANDVESSELS_HEALTH", () => PlayerData.instance.health, SetHealth, image: "Inv_Health",
             min: 1, max: 10);
 
         static void SetHealth(int value)
@@ -351,18 +350,18 @@ public class MainPanel : CanvasPanel
             }
         }
 
-        AppendIncrementTile("MASKSANDSPOOLS_SILK", () => (PlayerData.instance.MPCharge + PlayerData.instance.MPReserve) / 33, SetSilk,
-            image: "Inv_Silk", max: 6);
+        AppendIncrementTile("MASKSANDVESSELS_SOUL", () => (PlayerData.instance.MPCharge + PlayerData.instance.MPReserve) / 33, SetSoul,
+            image: "Inv_Soul", max: 6);
 
-        static void SetSilk(int value)
+        static void SetSoul(int value)
         {
             int soul = value * 33;
             PlayerData.instance.MPCharge = Math.Min(soul, PlayerData.instance.maxMP);
             PlayerData.instance.MPReserve = Math.Min(soul - PlayerData.instance.MPCharge, PlayerData.instance.MPReserveMax);
-            HudHelper.RefreshSpool();
+            HudHelper.RefreshVessels();
         }
 
-        AppendWideTile("MASKSANDSPOOLS_LIFEBLOOD", BuildLifebloodTile, image: "Inv_Lifeblood");
+        AppendWideTile("MASKSANDVESSELS_LIFEBLOOD", BuildLifebloodTile, image: "Inv_Lifeblood");
 
         static void BuildLifebloodTile(CanvasPanel controlRow)
         {

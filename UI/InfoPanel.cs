@@ -71,7 +71,7 @@ public class InfoPanel : CanvasPanel
 
         y += sectionBreak;
 
-        AppendInfo("INFOPANEL_NEEDLEBASE", () => $"{PlayerData.instance.nailDamage + DebugMod.extraNailDamage} (n{PlayerData.instance.nailSmithUpgrades})");
+        AppendInfo("INFOPANEL_NAILBASE", () => $"{PlayerData.instance.nailDamage + DebugMod.extraNailDamage} (n{PlayerData.instance.nailSmithUpgrades})");
         AppendInfo("INFOPANEL_LASTDAMAGEAMOUNT", () => DebugMod.lastHit != null ?
             $"{DebugMod.lastDamage} ({DebugMod.lastHit?.DamageDealt} x {DebugMod.lastHit?.Multiplier})" : Localization.Get("INFOPANEL_NONE"));
         AppendInfo("INFOPANEL_LASTDAMAGETYPE", () => DebugMod.lastHit?.AttackType.ToString() ?? Localization.Get("INFOPANEL_NONE"));
@@ -79,7 +79,7 @@ public class InfoPanel : CanvasPanel
         y += sectionBreak;
 
         AppendInfo("INFOPANEL_HEALTH", () => $"{PlayerData.instance.health} / {PlayerData.instance.maxHealth}");
-        AppendInfo("INFOPANEL_SILK", () => $"{PlayerData.instance.MPCharge} / {PlayerData.instance.maxMP}");
+        AppendInfo("INFOPANEL_SOUL", () => $"{PlayerData.instance.MPCharge} / {PlayerData.instance.maxMP}");
         AppendInfo("INFOPANEL_COMPLETION", () => $"{PlayerData.instance.completionPercentage}%");
 
         if (DebugMod.settings.ExpandedInfoPanel)
@@ -111,7 +111,7 @@ public class InfoPanel : CanvasPanel
         y = ContentMargin();
 
         AppendInfo("INFOPANEL_ATTACKING", () => HeroController.instance.cState.attacking);
-        AppendInfo("INFOPANEL_SPRINTING", GetSprintFlags);
+        AppendInfo("INFOPANEL_DASHING", GetDashFlags);
         AppendInfo("INFOPANEL_JUMPING", GetJumpFlags);
         AppendInfo("INFOPANEL_FALLING", () => HeroController.instance.cState.falling);
         AppendInfo("INFOPANEL_HARDLAND", () => HeroController.instance.cState.willHardLand);  // Could combine into above to make room if needed
@@ -259,7 +259,7 @@ public class InfoPanel : CanvasPanel
         return b ? "✓" : "X";
     }
 
-    private static string GetSprintFlags()
+    private static string GetDashFlags()
     {
         return HeroController.instance.cState.dashing ? "✓" : "X";
     }
