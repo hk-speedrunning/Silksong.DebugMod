@@ -1,5 +1,15 @@
 ## Changelog
 
+### v1.2.4
+
+- Added new Key Items from the DLC to the Items tab, and fixed some items not being granted correctly on 1.1.
+- Added Boss HP bars on new bosses.
+- Fixed the mask HUD becoming unresponsive after savestate or mask editing actions.
+- Fixed savestate loads during ocean hazard respawns causing Hornet to permanently ignore terrain.
+- Fixed a regression where cloakless & cursed toggles stopped working.
+- Noclip now prevents you from swimming, removing some strange interactions.
+- Removed erroneous DLC scene warps on 1.0, where using them would cause a crash.
+
 ### v1.2.3
 
 - Fixed severe breakages when exiting water.
