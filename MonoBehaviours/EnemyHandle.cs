@@ -352,5 +352,11 @@ public class EnemyHandle : MonoBehaviour
         ("Clover Dancers", "Clover_10", "Dancer A"),
         ("Watcher at the Edge", "Coral_39", "Coral Warrior Grey"),
         ("Lost Lace", "Abyss_Cocoon", "Lost Lace Boss"),
+        ("Plasmalax", "Bay_Island_Basement", "Head"),
+        ("Dreadclaw", "Bay_Cave_11", "Bay Pirate Hulk Kelp Variant"),
+        ("Captain Blueblood", "Bay_01", "Bay Pirate Boss"),
+        ("Captain Blueblood", "Bay_Treasure_Island", "Bay Pirate Boss"),
+        ("Abersham the Insatiable", "Bay_Island_Pillars", "Bay Gull Huge"),
+        ("Plasmidia", "Bay_Cave_10", "Blue Angel"),
     ];
 }
