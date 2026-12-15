@@ -586,6 +586,7 @@ public class SaveState
         HeroController.instance.SetLockStates(HeroLockStates.None);
         HeroController.instance.GetComponent<MeshRenderer>().enabled = true;
         DebugMod.RefHeroCollider.enabled = !DebugMod.heroColliderDisabled;
+        DebugMod.RefHeroCollider.excludeLayers &= ~0x100; // Re-enable Terrain layer (HWC.SwimBegin())
         HeroBox.Inactive = DebugMod.heroColliderDisabled;
         HeroController.instance.gameObject.layer = (int)PhysLayers.PLAYER;
         HeroController.instance.FinishedEnteringScene();
