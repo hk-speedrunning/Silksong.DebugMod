@@ -40,7 +40,7 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Giving player all skills and upgrades");
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEMOTHWINGCLOAK", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEMOTHWINGCLOAK", category = "CATEGORY_SKILLS")]
     public static void ToggleMothwingCloak()
     {
         if (!PlayerData.instance.hasDash)
@@ -57,7 +57,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEMANTISCLAW", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEMANTISCLAW", category = "CATEGORY_SKILLS")]
     public static void ToggleMantisClaw()
     {
         if (!PlayerData.instance.hasWalljump)
@@ -74,7 +74,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLECRYSTALHEART", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLECRYSTALHEART", category = "CATEGORY_SKILLS")]
     public static void ToggleCrystalHeart()
     {
         if (!PlayerData.instance.hasSuperDash)
@@ -91,7 +91,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEMONARCHWINGS", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEMONARCHWINGS", category = "CATEGORY_SKILLS")]
     public static void ToggleMonarchWings()
     {
         if (!PlayerData.instance.hasDoubleJump)
@@ -106,7 +106,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEISMASTEAR", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEISMASTEAR", category = "CATEGORY_SKILLS")]
     public static void ToggleIsmasTear()
     {
         if (!PlayerData.instance.hasAcidArmour)
@@ -121,7 +121,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLESHADECLOAK", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLESHADECLOAK", category = "CATEGORY_SKILLS")]
     public static void ToggleShadeCloak()
     {
         if (!PlayerData.instance.hasShadowDash)
@@ -138,7 +138,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEDREAMNAIL", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEDREAMNAIL", category = "CATEGORY_SKILLS")]
     public static void ToggleDreamNail()
     {
         if (!PlayerData.instance.hasDreamNail)
@@ -153,7 +153,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEDREAMGATE", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEDREAMGATE", category = "CATEGORY_SKILLS")]
     public static void ToggleDreamGate()
     {
         if (!PlayerData.instance.hasDreamGate)
@@ -168,7 +168,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEAWOKENDREAMNAIL", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEAWOKENDREAMNAIL", category = "CATEGORY_SKILLS")]
     public static void ToggleAwokenDreamNail()
     {
         if (!PlayerData.instance.dreamNailUpgraded)
@@ -183,7 +183,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLECYCLONESLASH", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLECYCLONESLASH", category = "CATEGORY_SKILLS")]
     public static void ToggleCycloneSlash()
     {
         if (!PlayerData.instance.hasCyclone)
@@ -200,7 +200,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEDASHSLASH", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEDASHSLASH", category = "CATEGORY_SKILLS")]
     public static void ToggleDashSlash()
     {
         if (!PlayerData.instance.hasUpwardSlash)
@@ -217,7 +217,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "HK_SKILLS_TOGGLEGREATSLASH", category = "CATEGORY_SKILLS")]
+    [BindableMethod(name = "SKILLS_TOGGLEGREATSLASH", category = "CATEGORY_SKILLS")]
     public static void ToggleGreatSlash()
     {
         if (!PlayerData.instance.hasDashSlash)

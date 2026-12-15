@@ -259,26 +259,26 @@ public class MainPanel : CanvasPanel
         AppendRow(1);
         AppendBasicControl("SKILLS_ALLSKILLS", BindableFunctions.GiveAllSkills);
         AppendTileRow(5);
-        AppendLabeledTile("HK_SKILLS_MOTHWINGCLOAK", () => PlayerData.instance.hasDash, BindableFunctions.ToggleMothwingCloak, "MothwingCloak");
-        AppendLabeledTile("HK_SKILLS_MANTISCLAW", () => PlayerData.instance.hasWalljump, BindableFunctions.ToggleMantisClaw, "MantisClaw");
-        AppendLabeledTile("HK_SKILLS_CRYSTALHEART", () => PlayerData.instance.hasSuperDash, BindableFunctions.ToggleCrystalHeart, "CrystalHeart");
-        AppendLabeledTile("HK_SKILLS_MONARCHWINGS", () => PlayerData.instance.hasDoubleJump, BindableFunctions.ToggleMonarchWings, "MonarchWings");
-        AppendLabeledTile("HK_SKILLS_ISMASTEAR", () => PlayerData.instance.hasAcidArmour, BindableFunctions.ToggleIsmasTear, "IsmasTear");
+        AppendLabeledTile("SKILLS_MOTHWINGCLOAK", () => PlayerData.instance.hasDash, BindableFunctions.ToggleMothwingCloak, "MothwingCloak");
+        AppendLabeledTile("SKILLS_MANTISCLAW", () => PlayerData.instance.hasWalljump, BindableFunctions.ToggleMantisClaw, "MantisClaw");
+        AppendLabeledTile("SKILLS_CRYSTALHEART", () => PlayerData.instance.hasSuperDash, BindableFunctions.ToggleCrystalHeart, "CrystalHeart");
+        AppendLabeledTile("SKILLS_MONARCHWINGS", () => PlayerData.instance.hasDoubleJump, BindableFunctions.ToggleMonarchWings, "MonarchWings");
+        AppendLabeledTile("SKILLS_ISMASTEAR", () => PlayerData.instance.hasAcidArmour, BindableFunctions.ToggleIsmasTear, "IsmasTear");
         AppendTileRow(5);
-        AppendLabeledTile("HK_SKILLS_SHADECLOAK", () => PlayerData.instance.hasShadowDash, BindableFunctions.ToggleShadeCloak, "ShadeCloak");
-        AppendLabeledTile("HK_SKILLS_DREAMNAIL", () => PlayerData.instance.hasDreamNail, BindableFunctions.ToggleDreamNail, "DreamNail1");
-        AppendLabeledTile("HK_SKILLS_DREAMGATE", () => PlayerData.instance.hasDreamGate, BindableFunctions.ToggleDreamGate, "DreamGate");
-        AppendLabeledTile("HK_SKILLS_AWOKENDREAMNAIL", () => PlayerData.instance.dreamNailUpgraded, BindableFunctions.ToggleAwokenDreamNail, "DreamNail2");
-        AppendLabeledTile("HK_SKILLS_CYCLONESLASH", () => PlayerData.instance.hasCyclone, BindableFunctions.ToggleCycloneSlash, "NailArt_CycloneSlash");
+        AppendLabeledTile("SKILLS_SHADECLOAK", () => PlayerData.instance.hasShadowDash, BindableFunctions.ToggleShadeCloak, "ShadeCloak");
+        AppendLabeledTile("SKILLS_DREAMNAIL", () => PlayerData.instance.hasDreamNail, BindableFunctions.ToggleDreamNail, "DreamNail1");
+        AppendLabeledTile("SKILLS_DREAMGATE", () => PlayerData.instance.hasDreamGate, BindableFunctions.ToggleDreamGate, "DreamGate");
+        AppendLabeledTile("SKILLS_AWOKENDREAMNAIL", () => PlayerData.instance.dreamNailUpgraded, BindableFunctions.ToggleAwokenDreamNail, "DreamNail2");
+        AppendLabeledTile("SKILLS_CYCLONESLASH", () => PlayerData.instance.hasCyclone, BindableFunctions.ToggleCycloneSlash, "NailArt_CycloneSlash");
         AppendTileRow(5);
-        AppendLabeledTile("HK_SKILLS_DASHSLASH", () => PlayerData.instance.hasUpwardSlash, BindableFunctions.ToggleDashSlash, "NailArt_DashSlash");
-        AppendLabeledTile("HK_SKILLS_GREATSLASH", () => PlayerData.instance.hasDashSlash, BindableFunctions.ToggleGreatSlash, "NailArt_GreatSlash");
+        AppendLabeledTile("SKILLS_DASHSLASH", () => PlayerData.instance.hasUpwardSlash, BindableFunctions.ToggleDashSlash, "NailArt_DashSlash");
+        AppendLabeledTile("SKILLS_GREATSLASH", () => PlayerData.instance.hasDashSlash, BindableFunctions.ToggleGreatSlash, "NailArt_GreatSlash");
         AppendTileRow(3);
-        AppendSpellTile("HK_SKILLS_FIREBALL", "Spell_Fireball", () => PlayerData.instance.fireballLevel,
+        AppendSpellTile("SKILLS_FIREBALL", "Spell_Fireball", () => PlayerData.instance.fireballLevel,
             value => PlayerData.instance.SetInt(nameof(PlayerData.fireballLevel), value));
-        AppendSpellTile("HK_SKILLS_QUAKE", "Spell_Quake", () => PlayerData.instance.quakeLevel,
+        AppendSpellTile("SKILLS_QUAKE", "Spell_Quake", () => PlayerData.instance.quakeLevel,
             value => PlayerData.instance.SetInt(nameof(PlayerData.quakeLevel), value));
-        AppendSpellTile("HK_SKILLS_SCREAM", "Spell_Scream", () => PlayerData.instance.screamLevel,
+        AppendSpellTile("SKILLS_SCREAM", "Spell_Scream", () => PlayerData.instance.screamLevel,
             value => PlayerData.instance.SetInt(nameof(PlayerData.screamLevel), value));
 
         AppendSectionHeader("CATEGORY_UPGRADES");
@@ -295,7 +295,7 @@ public class MainPanel : CanvasPanel
             DebugMod.extraNailDamage = value - (nailUpgrades * 4 + 5);
             PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
         }
-        AppendIncrementTile("HK_UPGRADES_NOTCHES", () => PlayerData.instance.charmSlots,
+        AppendIncrementTile("UPGRADES_NOTCHES", () => PlayerData.instance.charmSlots,
             value => PlayerData.instance.SetInt(nameof(PlayerData.charmSlots), value), "Charm_Notch", min: 3, max: 11);
 
         AppendSectionHeader("CATEGORY_MASKSANDVESSELS");
@@ -371,9 +371,9 @@ public class MainPanel : CanvasPanel
             button.OnClicked += BindableFunctions.Lifeblood;
         }
 
-        AppendSectionHeader("HK_CATEGORY_CHARMS");
+        AppendSectionHeader("CATEGORY_CHARMS");
         AppendRow(1);
-        AppendBasicControl("HK_CHARMS_GIVEALLCHARMS", BindableFunctions.GiveAllCharms);
+        AppendBasicControl("CHARMS_GIVEALLCHARMS", BindableFunctions.GiveAllCharms);
 
         // Inventory grid order, from InvCharmBackboard.charmNum
         int[] charmOrder = [
@@ -395,13 +395,13 @@ public class MainPanel : CanvasPanel
 
             if (stateImages.Length == 1)
             {
-                AppendLabeledTile($"HK_CHARMS_{charm}", () => PlayerData.instance.GetBool($"gotCharm_{charm}"),
+                AppendLabeledTile($"CHARMS_{charm}", () => PlayerData.instance.GetBool($"gotCharm_{charm}"),
                     () => BindableFunctions.ToggleCharm(charm), image: $"Charm_{charm}", includeLabel: false, defaultRowWidth: 10);
             }
             else
             {
                 CanvasPanel tile = null;
-                tile = AppendLabeledTile($"HK_CHARMS_{charm}",
+                tile = AppendLabeledTile($"CHARMS_{charm}",
                     () =>
                     {
                         tile.Get<CanvasImage>("Icon").SetImage(UICommon.images[stateImages[BindableFunctions.GetCharmState(charm)]]);
@@ -412,41 +412,41 @@ public class MainPanel : CanvasPanel
         }
 
         AppendSectionHeader("CATEGORY_ITEMS");
-        AppendItemTile("HK_ITEMS_LANTERN", nameof(PlayerData.hasLantern), "Inv_Lantern");
-        AppendItemTile("HK_ITEMS_TRAMPASS", nameof(PlayerData.hasTramPass), "Inv_TramPass");
-        AppendLabeledTile("HK_ITEMS_MAPANDQUILL", () => PlayerData.instance.hasQuill, () => {
+        AppendItemTile("ITEMS_LANTERN", nameof(PlayerData.hasLantern), "Inv_Lantern");
+        AppendItemTile("ITEMS_TRAMPASS", nameof(PlayerData.hasTramPass), "Inv_TramPass");
+        AppendLabeledTile("ITEMS_MAPANDQUILL", () => PlayerData.instance.hasQuill, () => {
             bool value = !PlayerData.instance.hasQuill;
             PlayerData.instance.SetBool(nameof(PlayerData.hasQuill), value);
             PlayerData.instance.SetBool(nameof(PlayerData.hasMap), value);
         }, image: "Inv_MapAndQuill");
-        AppendItemTile("HK_ITEMS_CITYCREST", nameof(PlayerData.hasCityKey), "Inv_CityKey");
-        AppendItemTile("HK_ITEMS_SHOPKEEPERSKEY", nameof(PlayerData.hasSlykey), "Inv_StoreKey");
-        AppendItemTile("HK_ITEMS_ELEGANTKEY", nameof(PlayerData.hasWhiteKey), "Inv_WhiteKey");
-        AppendItemTile("HK_ITEMS_LOVEKEY", nameof(PlayerData.hasLoveKey), "Inv_LoveKey");
-        AppendItemTile("HK_ITEMS_KINGSBRAND", nameof(PlayerData.hasKingsBrand), "Inv_KingsBrand");
-        AppendItemTile("HK_ITEMS_DELICATEFLOWER", nameof(PlayerData.hasXunFlower), "Inv_XunFlower");
+        AppendItemTile("ITEMS_CITYCREST", nameof(PlayerData.hasCityKey), "Inv_CityKey");
+        AppendItemTile("ITEMS_SHOPKEEPERSKEY", nameof(PlayerData.hasSlykey), "Inv_StoreKey");
+        AppendItemTile("ITEMS_ELEGANTKEY", nameof(PlayerData.hasWhiteKey), "Inv_WhiteKey");
+        AppendItemTile("ITEMS_LOVEKEY", nameof(PlayerData.hasLoveKey), "Inv_LoveKey");
+        AppendItemTile("ITEMS_KINGSBRAND", nameof(PlayerData.hasKingsBrand), "Inv_KingsBrand");
+        AppendItemTile("ITEMS_DELICATEFLOWER", nameof(PlayerData.hasXunFlower), "Inv_XunFlower");
 
         AppendSectionHeader("CATEGORY_WORLD");
         AppendRow(1, 1);
         AppendBasicControl("WORLD_ALLMAPS", BindableFunctions.UnlockAllMaps);
         AppendBasicControl("WORLD_ALLFASTTRAVEL", BindableFunctions.UnlockAllFastTravel);
         AppendRow(1, 1);
-        AppendStagToggle("HK_WORLD_DIRTMOUTHSTAG", nameof(PlayerData.openedTown));
-        AppendStagToggle("HK_WORLD_CROSSROADSSTAG", nameof(PlayerData.openedCrossroads));
+        AppendStagToggle("WORLD_DIRTMOUTHSTAG", nameof(PlayerData.openedTown));
+        AppendStagToggle("WORLD_CROSSROADSSTAG", nameof(PlayerData.openedCrossroads));
         AppendRow(1, 1);
-        AppendStagToggle("HK_WORLD_GREENPATHSTAG", nameof(PlayerData.openedGreenpath));
-        AppendStagToggle("HK_WORLD_QUEENSSTATIONSTAG", nameof(PlayerData.openedFungalWastes));
+        AppendStagToggle("WORLD_GREENPATHSTAG", nameof(PlayerData.openedGreenpath));
+        AppendStagToggle("WORLD_QUEENSSTATIONSTAG", nameof(PlayerData.openedFungalWastes));
         AppendRow(1, 1);
-        AppendStagToggle("HK_WORLD_QUEENSGARDENSSTAG", nameof(PlayerData.openedRoyalGardens));
-        AppendStagToggle("HK_WORLD_CITYSTOREROOMSSTAG", nameof(PlayerData.openedRuins1));
+        AppendStagToggle("WORLD_QUEENSGARDENSSTAG", nameof(PlayerData.openedRoyalGardens));
+        AppendStagToggle("WORLD_CITYSTOREROOMSSTAG", nameof(PlayerData.openedRuins1));
         AppendRow(1, 1);
-        AppendStagToggle("HK_WORLD_KINGSSTATIONSTAG", nameof(PlayerData.openedRuins2));
-        AppendStagToggle("HK_WORLD_RESTINGGROUNDSSTAG", nameof(PlayerData.openedRestingGrounds));
+        AppendStagToggle("WORLD_KINGSSTATIONSTAG", nameof(PlayerData.openedRuins2));
+        AppendStagToggle("WORLD_RESTINGGROUNDSSTAG", nameof(PlayerData.openedRestingGrounds));
         AppendRow(1, 1);
-        AppendStagToggle("HK_WORLD_DISTANTVILLAGESTAG", nameof(PlayerData.openedDeepnest));
-        AppendStagToggle("HK_WORLD_HIDDENSTATIONSTAG", nameof(PlayerData.openedHiddenStation));
+        AppendStagToggle("WORLD_DISTANTVILLAGESTAG", nameof(PlayerData.openedDeepnest));
+        AppendStagToggle("WORLD_HIDDENSTATIONSTAG", nameof(PlayerData.openedHiddenStation));
         AppendRow(1, 1);
-        AppendStagToggle("HK_WORLD_STAGNEST", nameof(PlayerData.openedStagNest));
+        AppendStagToggle("WORLD_STAGNEST", nameof(PlayerData.openedStagNest));
 
         void AppendStagToggle(string name, string boolName)
         {
@@ -457,24 +457,24 @@ public class MainPanel : CanvasPanel
         AppendSectionHeader("CATEGORY_CONSUMABLES");
         AppendTileRow(2);
         AppendIncrementTile(
-            "HK_CONSUMABLES_GEO",
+            "CONSUMABLES_GEO",
             () => PlayerData.instance.geo,
             value => HeroController.instance.AddGeo(value - PlayerData.instance.geo),
             image: "Inv_Geo",
             step: 100
         );
         AppendIncrementTile(
-            "HK_CONSUMABLES_ESSENCE",
+            "CONSUMABLES_ESSENCE",
             () => PlayerData.instance.dreamOrbs,
             value => PlayerData.instance.SetInt(nameof(PlayerData.dreamOrbs), value),
             image: "Inv_Essence",
             step: 100
         );
-        AppendIncrementTile("HK_CONSUMABLES_PALEORE", () => PlayerData.instance.ore,
+        AppendIncrementTile("CONSUMABLES_PALEORE", () => PlayerData.instance.ore,
             value => PlayerData.instance.SetInt(nameof(PlayerData.ore), value), image: "Inv_Ore");
-        AppendIncrementTile("HK_CONSUMABLES_SIMPLEKEY", () => PlayerData.instance.simpleKeys,
+        AppendIncrementTile("CONSUMABLES_SIMPLEKEY", () => PlayerData.instance.simpleKeys,
             value => PlayerData.instance.SetInt(nameof(PlayerData.simpleKeys), value), image: "Inv_SimpleKey");
-        AppendIncrementTile("HK_CONSUMABLES_RANCIDEGG", () => PlayerData.instance.rancidEggs,
+        AppendIncrementTile("CONSUMABLES_RANCIDEGG", () => PlayerData.instance.rancidEggs,
             value => PlayerData.instance.SetInt(nameof(PlayerData.rancidEggs), value), image: "Inv_RancidEgg");
 
         AddTab("MAINPANEL_TAB_KEYBINDS");

@@ -4,7 +4,7 @@ namespace DebugMod;
 
 public static partial class BindableFunctions
 {
-    [BindableMethod(name = "HK_CHARMS_GIVEALLCHARMS", category = "HK_CATEGORY_CHARMS")]
+    [BindableMethod(name = "CHARMS_GIVEALLCHARMS", category = "CATEGORY_CHARMS")]
     public static void GiveAllCharms()
     {
         for (int id = 1; id <= 40; id++)
