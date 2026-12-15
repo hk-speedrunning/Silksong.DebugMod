@@ -799,6 +799,13 @@ public class MainPanel : CanvasPanel
             {
                 item.Take(1, false);
             }
+
+            CollectableItemBasic itemBasic = item as CollectableItemBasic;
+
+            if (itemBasic != null && itemBasic.uniqueCollectBool != "")
+            {
+                PlayerData.instance.SetBool(itemBasic.uniqueCollectBool, item.CollectedAmount > 0);
+            }
         }
 
         void AddItemsLabeledTiles(List<(string, string, string)> items)
@@ -906,6 +913,17 @@ public class MainPanel : CanvasPanel
             ("Belltown House Key", "ITEMS_BELLHOMEKEY", "Inv_BellhomeKey"),
             ("Craw Summons", "ITEMS_CRAWSUMMONS", "Inv_CrawSummons")
         ]);
+
+        if (VersionHelper.SeaOfSorrow)
+        {
+            AddItemsLabeledTiles([
+                ("Bay Lightning Shield", "ITEMS_BAY_ORB", "Inv_BayOrb"),
+                ("Bay Island Lab Key", "ITEMS_BAY_LAB_KEY", "Inv_BayLabKey"),
+                ("Bay Wayfinder Stone", "ITEMS_BAY_LODESTONE", "Inv_Lodestone"),
+                ("Fort Cell Key", "ITEMS_BAY_FORTRESS_KEY", "Inv_FortressCellKey"),
+                ("Mansion Bedroom Key", "ITEMS_BAY_MANSION_KEY", "Inv_BayMansionKey"),
+            ]);
+        }
 
         AppendSectionHeader("CATEGORY_WORLD");
         AppendRow(1, 1, 1);
