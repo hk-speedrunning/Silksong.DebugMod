@@ -12,6 +12,11 @@ internal static class Polyfills
     // Rewritten ToolItemManager.AutoEquip() for game versions where it doesn't exist
     internal static void AutoEquipCrest(ToolCrest crest, bool removeTools)
     {
+        if (VersionHelper.SeaOfSorrow) // Shortcut for post-SoS, where we always have a TC impl
+        {
+            ToolItemManager.AutoEquip(crest, false, removeTools);
+            return;
+        }
         if (!crest) crest = ToolItemManager.GetCrestByName(PlayerData.instance.PreviousCrestID);
         if (!crest || !crest.IsVisible) crest = ToolItemManager.GetAllCrests().FirstOrDefault(c => c.IsVisible);
         if (!crest) return;
