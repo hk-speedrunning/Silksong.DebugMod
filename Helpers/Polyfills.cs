@@ -46,10 +46,12 @@ internal static class Polyfills
 
         ToolItemManager.SendEquippedChangedEvent();
     }
-
+    
     private static readonly MethodInfo hcDieMethod = typeof(HeroController).GetMethod(nameof(HeroController.Die), BindingFlags.NonPublic | BindingFlags.Instance)!;
     private static readonly bool hcDieTakesBool = hcDieMethod.GetParameters()[1].ParameterType == typeof(bool);
-
+    /// <summary>
+    /// 1.0 -> 1.1: Die now takes enum DeathTypes as second parameter, not bool.
+    /// </summary>
     internal static void HeroController_Die()
     {
         IEnumerator coro = (IEnumerator)hcDieMethod.Invoke(HeroController.instance, [false, hcDieTakesBool ? false : 0]);
@@ -58,7 +60,9 @@ internal static class Polyfills
 
     private static readonly MethodInfo exitedWaterMethod = typeof(HeroWaterController).GetMethod(nameof(HeroWaterController.ExitedWater), BindingFlags.NonPublic | BindingFlags.Instance)!;
     private static readonly bool exitedWaterHasExtraArg = exitedWaterMethod.GetParameters().Length > 1;
-
+    /// <summary>
+    /// 1.0 -> 1.1: ExitedWater now takes additional arg toIdle.
+    /// </summary>
     internal static void HeroWaterController_ExitedWater(HeroWaterController instance)
     {
         exitedWaterMethod.Invoke(instance, exitedWaterHasExtraArg ? [true, false] : [true]);
@@ -68,6 +72,19 @@ internal static class Polyfills
         .GetField(nameof(HeroWaterController.insideRegion), BindingFlags.NonPublic | BindingFlags.Instance);
     extension(HeroWaterController instance)
     {
+        /// <summary>
+        /// 1.0 -> 1.1: Field renamed
+        /// </summary>
         public SurfaceWaterRegion? SafeInsideRegion => heroWcInsideRegionField?.GetValue(instance) as SurfaceWaterRegion;
+    }
+    
+    private static readonly FieldInfo mapCacheSceneNameField = typeof(GameMap.ZoneInfo.MapCache).GetField("sceneName") ??
+                                                               typeof(GameMap.ZoneInfo.MapCache).GetField("SceneName");
+    extension(GameMap.ZoneInfo.MapCache mapCache)
+    {
+        /// <summary>
+        /// 1.0 -> 1.1: Field renamed
+        /// </summary>
+        public string SafeSceneName => (string)mapCacheSceneNameField.GetValue(mapCache);
     }
 }
