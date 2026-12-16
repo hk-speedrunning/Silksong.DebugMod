@@ -52,7 +52,7 @@ public static class SceneWatcher
 
     private static void OnSceneUnloaded(Scene s)
     {
-        var index = scenes.FindIndex(d => d.name == s.name);
+        var index = scenes.FindIndex(d => d.sceneObject == s);
         if (index == -1) return;
         scenes.RemoveAt(index);
     }
