@@ -911,6 +911,7 @@ public class MainPanel : CanvasPanel
             ("Architect Key", "ITEMS_ARCHITECTSKEY", "Inv_ArchitectKey"),
             ("Dock Key", "ITEMS_DIVINGBELLKEY", "Inv_DockKey"),
             ("Belltown House Key", "ITEMS_BELLHOMEKEY", "Inv_BellhomeKey"),
+            ("Wood Witch Item", "ITEMS_TWISTEDBUD", "Inv_TwistedBud"),
             ("Craw Summons", "ITEMS_CRAWSUMMONS", "Inv_CrawSummons")
         ]);
 

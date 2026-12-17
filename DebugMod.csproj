@@ -108,13 +108,13 @@
 
 	<ItemGroup>
 		<!-- Add the standard SilksongPluginsFolder defined in SilksongPath.props -->
-		<PluginFolderPath Include="$(SilksongPluginsFolder)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')"/>
+		<AdditionalPluginFolderPath Include="$(SilksongPluginsFolder)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')" />
 	</ItemGroup>
 
 	<!-- Copy the mod to all folders specified -->
-	<Target Name="CopyMod" AfterTargets="PostBuildEvent" Outputs="%(PluginFolderPath.Identity)">
+	<Target Name="CopyMod" AfterTargets="PostBuildEvent" Outputs="%(AdditionalPluginFolderPath.Identity)">
 		<PropertyGroup>
-			<Destination>%(PluginFolderPath.Identity)</Destination>
+			<Destination>%(AdditionalPluginFolderPath.Identity)</Destination>
 		</PropertyGroup>
 		<Message Importance="high" Text="Copying plugin files to $(Destination)"/>
 		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(Destination)/hk_speedrunning-$(AssemblyTitle)/%(Binaries.LocalDir)" Condition="'$(Destination)' != '' And Exists('$(Destination)')"/>
