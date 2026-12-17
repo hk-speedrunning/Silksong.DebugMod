@@ -375,6 +375,25 @@ public partial class DebugMod : BaseUnityPlugin
         bindsByMethod.Add(method.Method, action);
     }
 
+    /// <summary>
+    /// Add a modded crest to the Crests section of the main panel, with a tile that unlocks and locks it like the vanilla crests. The first modded crest appears after the Seafarer crest, but before the Vesticrest any others go on rows below the Vesticrest. 
+    /// </summary>
+    [PublicAPI]
+    public static void AddCrestToItemsPanel(string crestName, Sprite icon)
+    {
+        if (MainPanel.ModdedCrests.Exists(crest => crest.name == crestName))
+        {
+            return;
+        }
+
+        if (MainPanel.Instance != null)
+        {
+            LogWarn($"Crest {crestName} was added after the panel was built, so it will only appear once the menus are rebuilt");
+        }
+
+        MainPanel.ModdedCrests.Add((crestName, icon));
+    }
+
     [PublicAPI]
     public enum InfoPanelColumn
     {
