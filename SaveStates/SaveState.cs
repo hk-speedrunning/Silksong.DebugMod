@@ -472,7 +472,7 @@ public class SaveState
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(data.savedPd), PlayerData.instance);
         PlayerData.instance.ResetCutsceneBools(); // These fields are NonSerialized so aren't overwritten
 
-        if (data.toolAmountsOverride != null)
+        if (data.toolAmountsOverride?.Count > 0) 
         {
             PlayerData.instance.toolAmountsOverride = [];
             foreach (string item in data.toolAmountsOverride)
