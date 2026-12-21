@@ -57,9 +57,9 @@ public class MainPanel : CanvasPanel
     private readonly List<CanvasButton> tabButtons = [];
 
     /// <summary>
-    /// Crests added by other mods, have the first added before the Vesticrest, while any others on are moved to the row belog it. See DebugMod.AddCrestToItemsPanel.
+    /// Custom crests added by other mods, shown after the base game crests. See DebugMod.AddCustomCrest.
     /// </summary>
-    internal static readonly List<(string name, Sprite icon)> ModdedCrests = [];
+    internal static readonly List<(string name, Sprite icon)> CustomCrests = [];
 
     // Convenience fields for building
     private PanelBuilder currentTab;
@@ -430,6 +430,10 @@ public class MainPanel : CanvasPanel
         AppendToggleControl("CRESTS_TOGGLECLOAKLESS", () => Gameplay.CloaklessCrest.IsEquipped,
             BindableFunctions.ToggleCloakless);
 
+        // Crest tiles fill rows from the top, in order: base game crests, custom crests, then the Vesticrest.
+        // Without custom crests, the first row holds 4 so the base game crests sit in rows of 4 and 5
+        int crestRowWidth = VersionHelper.SeaOfSorrow || CustomCrests.Count > 0 ? 5 : 4;
+
         List<string> hunterTiers = ["Hunter", "Hunter_v2", "Hunter_v3"];
         ToolCrest hunterCrest = ToolItemManager.GetCrestByName(hunterTiers[0]);
 
@@ -488,8 +492,7 @@ public class MainPanel : CanvasPanel
                 }
             },
             includeLabel: false,
-            // With modded crests, every row holds 5 so the first modded crest fits in before the Vesticrest
-            defaultRowWidth: ModdedCrests.Count > 0 ? 5 : 4
+            defaultRowWidth: CustomCrests.Count > 0 ? crestRowWidth : 4
         );
 
         List<(string, string)> regularCrests =
@@ -511,7 +514,7 @@ public class MainPanel : CanvasPanel
                 () => crest.IsUnlocked,
                 () => ToggleCrest(crest),
                 includeLabel: false,
-                defaultRowWidth: VersionHelper.SeaOfSorrow || ModdedCrests.Count > 0 ? 5 : 4
+                defaultRowWidth: crestRowWidth
             );
 
             tile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"Crest_{name}"]);
@@ -559,15 +562,16 @@ public class MainPanel : CanvasPanel
                         ToggleCrest(crest2);
                     }
                 },
-                includeLabel: false
+                includeLabel: false,
+                defaultRowWidth: crestRowWidth
                 );
         }
 
-        void AppendModdedCrest(string name, Sprite icon)
+        foreach ((string name, Sprite icon) in CustomCrests)
         {
             // Looked up when used, in case the mod adds its crest to the game after this panel is built
             CanvasPanel tile = AppendLabeledTile(
-                $"CRESTS_MODDED_{name}",
+                $"CRESTS_CUSTOM_{name}",
                 () => ToolItemManager.GetCrestByName(name) is ToolCrest crest && crest.IsUnlocked,
                 () =>
                 {
@@ -575,20 +579,19 @@ public class MainPanel : CanvasPanel
                     {
                         ToggleCrest(crest);
                     }
+                    else
+                    {
+                        DebugMod.LogConsole($"Custom crest {name} wasn't found, so it can't be unlocked");
+                    }
                 },
-                includeLabel: false
+                includeLabel: false,
+                defaultRowWidth: crestRowWidth
             );
 
             if (icon)
             {
                 tile.Get<CanvasImage>("Icon").SetImage(icon);
             }
-        }
-
-        // The first modded crest fills the spare spot before the Vesticrest
-        if (ModdedCrests.Count > 0)
-        {
-            AppendModdedCrest(ModdedCrests[0].name, ModdedCrests[0].icon);
         }
 
         CanvasPanel vesticrestTile = null;
@@ -617,32 +620,9 @@ public class MainPanel : CanvasPanel
                 }
             },
             includeLabel: false,
-            defaultRowWidth: 4,
+            defaultRowWidth: crestRowWidth,
             image: "Inv_Vesticrest"
         );
-
-        // Any other modded crests go on new rows below the Vesticrest
-        if (ModdedCrests.Count > 1)
-        {
-            ResetRow();
-            for (int i = 1; i < ModdedCrests.Count; i++)
-            {
-                AppendModdedCrest(ModdedCrests[i].name, ModdedCrests[i].icon);
-            }
-
-            // Fills the rest of the last row with blank tiles, so it matches the rows above
-            int blankCount = 0;
-            while (currentRow != null)
-            {
-                CanvasPanel blank = AppendLabeledTile(
-                    $"CRESTS_MODDED_BLANK_{blankCount++}",
-                    () => false,
-                    () => { },
-                    includeLabel: false
-                );
-                blank.Get<CanvasImage>("Icon").ActiveSelf = false;
-            }
-        }
 
         AppendSectionHeader("CATEGORY_TOOLS");
         AppendRow(1, 1);
