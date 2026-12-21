@@ -376,24 +376,26 @@ public partial class DebugMod : BaseUnityPlugin
     }
 
     /// <summary>
-    /// Add a modded crest to the Crests section of the main panel, with a tile that unlocks and locks it like the vanilla crests. The first modded crest appears after the Seafarer crest, but before the Vesticrest any others go on rows below the Vesticrest. 
+    /// Adds a custom crest to the Crests section of the main panel, with a tile that unlocks and locks it like base game crests. 
+    /// Custom crests appear after the base game crests, before the Vesticrest, in the order they're added.
     /// </summary>
     /// <param name="crestName">The crest's name, as used by ToolItemManager.GetCrestByName</param>
     /// <param name="icon">The image shown on the tile</param>
     [PublicAPI]
-    public static void AddCrestToItemsPanel(string crestName, Sprite icon)
+    public static void AddCustomCrest(string crestName, Sprite icon)
     {
-        if (MainPanel.ModdedCrests.Exists(crest => crest.name == crestName))
+        if (MainPanel.CustomCrests.Exists(crest => crest.name == crestName))
         {
             return;
         }
 
+        MainPanel.CustomCrests.Add((crestName, icon));
+
         if (MainPanel.Instance != null)
         {
-            LogWarn($"Crest {crestName} was added after the panel was built, so it will only appear once the menus are rebuilt");
+            LogDebug($"Custom crest {crestName} was added after the menus were built, rebuilding them. Add it earlier (e.g. in Awake) to avoid this");
+            GUIController.Instance.BuildMenus();
         }
-
-        MainPanel.ModdedCrests.Add((crestName, icon));
     }
 
     [PublicAPI]
