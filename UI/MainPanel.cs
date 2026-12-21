@@ -56,6 +56,11 @@ public class MainPanel : CanvasPanel
     private readonly List<CanvasPanel> tabs = [];
     private readonly List<CanvasButton> tabButtons = [];
 
+    /// <summary>
+    /// Custom crests added by other mods, shown after the base game crests. See DebugMod.AddCustomCrest.
+    /// </summary>
+    internal static readonly List<(string name, Sprite icon)> CustomCrests = [];
+
     // Convenience fields for building
     private PanelBuilder currentTab;
     private CanvasPanel currentRow;
@@ -425,6 +430,10 @@ public class MainPanel : CanvasPanel
         AppendToggleControl("CRESTS_TOGGLECLOAKLESS", () => Gameplay.CloaklessCrest.IsEquipped,
             BindableFunctions.ToggleCloakless);
 
+        // Crest tiles fill rows from the top, in order: base game crests, custom crests, then the Vesticrest.
+        // Without custom crests, the first row holds 4 so the base game crests sit in rows of 4 and 5
+        int crestRowWidth = VersionHelper.SeaOfSorrow || CustomCrests.Count > 0 ? 5 : 4;
+
         List<string> hunterTiers = ["Hunter", "Hunter_v2", "Hunter_v3"];
         ToolCrest hunterCrest = ToolItemManager.GetCrestByName(hunterTiers[0]);
 
@@ -483,7 +492,7 @@ public class MainPanel : CanvasPanel
                 }
             },
             includeLabel: false,
-            defaultRowWidth: 4
+            defaultRowWidth: CustomCrests.Count > 0 ? crestRowWidth : 4
         );
 
         List<(string, string)> regularCrests =
@@ -505,7 +514,7 @@ public class MainPanel : CanvasPanel
                 () => crest.IsUnlocked,
                 () => ToggleCrest(crest),
                 includeLabel: false,
-                defaultRowWidth: VersionHelper.SeaOfSorrow ? 5 : 4
+                defaultRowWidth: crestRowWidth
             );
 
             tile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"Crest_{name}"]);
@@ -553,8 +562,36 @@ public class MainPanel : CanvasPanel
                         ToggleCrest(crest2);
                     }
                 },
-                includeLabel: false
+                includeLabel: false,
+                defaultRowWidth: crestRowWidth
                 );
+        }
+
+        foreach ((string name, Sprite icon) in CustomCrests)
+        {
+            // Looked up when used, in case the mod adds its crest to the game after this panel is built
+            CanvasPanel tile = AppendLabeledTile(
+                $"CRESTS_CUSTOM_{name}",
+                () => ToolItemManager.GetCrestByName(name) is ToolCrest crest && crest.IsUnlocked,
+                () =>
+                {
+                    if (ToolItemManager.GetCrestByName(name) is ToolCrest crest)
+                    {
+                        ToggleCrest(crest);
+                    }
+                    else
+                    {
+                        DebugMod.LogConsole($"Custom crest {name} wasn't found, so it can't be unlocked");
+                    }
+                },
+                includeLabel: false,
+                defaultRowWidth: crestRowWidth
+            );
+
+            if (icon)
+            {
+                tile.Get<CanvasImage>("Icon").SetImage(icon);
+            }
         }
 
         CanvasPanel vesticrestTile = null;
@@ -583,7 +620,7 @@ public class MainPanel : CanvasPanel
                 }
             },
             includeLabel: false,
-            defaultRowWidth: 4,
+            defaultRowWidth: crestRowWidth,
             image: "Inv_Vesticrest"
         );
 

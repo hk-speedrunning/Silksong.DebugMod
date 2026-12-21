@@ -375,6 +375,29 @@ public partial class DebugMod : BaseUnityPlugin
         bindsByMethod.Add(method.Method, action);
     }
 
+    /// <summary>
+    /// Adds a custom crest to the Crests section of the main panel, with a tile that unlocks and locks it like base game crests. 
+    /// Custom crests appear after the base game crests, before the Vesticrest, in the order they're added.
+    /// </summary>
+    /// <param name="crestName">The crest's name, as used by ToolItemManager.GetCrestByName</param>
+    /// <param name="icon">The image shown on the tile</param>
+    [PublicAPI]
+    public static void AddCustomCrest(string crestName, Sprite icon)
+    {
+        if (MainPanel.CustomCrests.Exists(crest => crest.name == crestName))
+        {
+            return;
+        }
+
+        MainPanel.CustomCrests.Add((crestName, icon));
+
+        if (MainPanel.Instance != null)
+        {
+            LogDebug($"Custom crest {crestName} was added after the menus were built, rebuilding them. Add it earlier (e.g. in Awake) to avoid this");
+            GUIController.Instance.BuildMenus();
+        }
+    }
+
     [PublicAPI]
     public enum InfoPanelColumn
     {
