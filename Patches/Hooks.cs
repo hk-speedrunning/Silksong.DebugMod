@@ -1,3 +1,4 @@
+using DebugMod.BossFights;
 using HarmonyLib;
 using System.Collections;
 using UnityEngine;
@@ -42,9 +43,21 @@ public static partial class BasePatches
 
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.BeginSceneTransition))]
     [HarmonyPrefix]
-    private static void GameManager_BeginSceneTransition(GameManager.SceneLoadInfo info)
+    private static bool GameManager_BeginSceneTransition(GameManager.SceneLoadInfo info)
     {
+        if (BossFightManager.PreventEnding(info.SceneName)) return false;
+
+        BossFightManager.OnSceneTransition();
         DebugMod.OnLevelUnload();
+        return true;
+    }
+
+    // Depending on the boss, endings start with either this or BeginSceneTransition
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.ChangeToScene))]
+    [HarmonyPrefix]
+    private static bool GameManager_ChangeToScene(string targetScene)
+    {
+        return !BossFightManager.PreventEnding(targetScene);
     }
 
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadScene))]

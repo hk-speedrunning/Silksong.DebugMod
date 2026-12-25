@@ -1,3 +1,4 @@
+using DebugMod.BossFights;
 using DebugMod.Helpers;
 using DebugMod.SaveStates;
 using System;
@@ -22,6 +23,7 @@ public static class CommandPaletteCommands
             );
         }
 
+        registry.RegisterSubmenu(() => Localization.Get("BOSSES_CHOOSE"), Bosses);
         registry.RegisterSubmenu(() => Localization.Get("COMMANDPALETTE_SAVESTATE_FILES"), FileSavestates);
         registry.RegisterSubmenu(() => Localization.Get("COMMANDPALETTE_WARP"), TeleportPoints);
     }
@@ -95,6 +97,13 @@ public static class CommandPaletteCommands
             EntryGateName = gate,
         });
     }
+
+    #endregion
+
+    #region Boss Fights
+
+    private static IEnumerable<CommandPaletteItem> Bosses() =>
+        BossFightList.All.Select(fight => new CommandPaletteItem.ActionItem(fight.Name, () => BossFightManager.Start(fight)));
 
     #endregion
 

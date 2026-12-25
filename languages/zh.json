@@ -1,4 +1,9 @@
 {
+    "BOSSES_CHOOSE": "选择 Boss",
+    "BOSSES_RESTART": "重新开始战斗",
+    "BOSSES_RETURN": "返回战斗前状态",
+    "BOSSES_TOGGLEWAVES": "包含敌人波次",
+    "CATEGORY_BOSSES": "Boss 战",
     "CATEGORY_CHEATS": "作弊功能",
     "CATEGORY_CONSUMABLES": "消耗品",
     "CATEGORY_CRESTS": "纹章",

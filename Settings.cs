@@ -16,6 +16,7 @@ public class Settings
     private int showHitBoxes;
     private bool showCursorWhileUnpaused;
     private bool loadSavestateOnDeath;
+    private bool bossFightWaves;
 
     private bool mainPanelVisible = true;
     private bool enemiesPanelVisible = true;
@@ -83,6 +84,16 @@ public class Settings
         set
         {
             loadSavestateOnDeath = value;
+            DebugMod.SaveSettings();
+        }
+    }
+
+    public bool BossFightWaves
+    {
+        get => bossFightWaves;
+        set
+        {
+            bossFightWaves = value;
             DebugMod.SaveSettings();
         }
     }

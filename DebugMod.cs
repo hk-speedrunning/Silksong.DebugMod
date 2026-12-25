@@ -1,4 +1,5 @@
 using BepInEx;
+using DebugMod.BossFights;
 using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
@@ -141,6 +142,16 @@ public partial class DebugMod : BaseUnityPlugin
         harmony = new Harmony(Id);
         harmony.PatchAll(typeof(BasePatches));
 
+        try
+        {
+            harmony.PatchAll(typeof(AchievementPatches));
+        }
+        catch (Exception e)
+        {
+            // The rest of the mod works without these
+            LogError($"Achievements can be unlocked during boss fights: {e}");
+        }
+
         SceneManager.activeSceneChanged += LevelActivated;
 
         if (modsFinishedLoading)
@@ -263,6 +274,7 @@ public partial class DebugMod : BaseUnityPlugin
     internal static void LoadCharacter()
     {
         ConsolePanel.Instance?.Reset();
+        BossFightManager.Reset();
 
         playerInvincible = false;
         infiniteHP = false;

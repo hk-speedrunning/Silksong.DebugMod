@@ -1,3 +1,4 @@
+using DebugMod.BossFights;
 using DebugMod.Helpers;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
@@ -151,7 +152,15 @@ public static partial class BasePatches
             return true;
         }
 
-        if (DebugMod.settings.LoadSavestateOnDeath && WillDie() && SaveState.loadingSavestate == null && SaveStateManager.GetQuickState().IsSet())
+        if (!WillDie()) return;
+
+        if (BossFightManager.PreventDeath())
+        {
+            amount = 0;
+            return;
+        }
+
+        if (DebugMod.settings.LoadSavestateOnDeath && SaveState.loadingSavestate == null && SaveStateManager.GetQuickState().IsSet())
         {
             DebugMod.LogConsole("Lethal damage prevented, savestate loading");
             DebugMod.instance.StartCoroutine(Routine());
@@ -161,9 +170,26 @@ public static partial class BasePatches
             IEnumerator Routine()
             {
                 yield return new WaitForSecondsRealtime(0.3f);
-                SaveStateManager.LoadState(SaveStateManager.GetQuickState());
+
+                // Otherwise a boss fight has been entered in the meantime
+                if (!BossFightManager.InArena)
+                {
+                    SaveStateManager.LoadState(SaveStateManager.GetQuickState());
+                }
             }
         }
+    }
+
+    // FSMs and the keybind to kill Hornet can get here without any lethal damage in TakeHealth()
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die))]
+    [HarmonyPrefix]
+    private static bool HeroController_Die(ref IEnumerator __result)
+    {
+        if (!BossFightManager.PreventDeath()) return true;
+
+        // Callers start this as a coroutine, so it can't be null
+        __result = Enumerable.Empty<object>().GetEnumerator();
+        return false;
     }
 
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeSilk), typeof(int), typeof(SilkSpool.SilkTakeSource))]

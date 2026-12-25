@@ -1,3 +1,4 @@
+using DebugMod.BossFights;
 using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
@@ -41,6 +42,7 @@ public class MainPanel : CanvasPanel
     [
         "CATEGORY_CHEATS",
         "CATEGORY_SAVESTATES",
+        "CATEGORY_BOSSES",
         "CATEGORY_MODUI",
         "CATEGORY_TIME",
         "CATEGORY_ENEMIES",
@@ -96,6 +98,19 @@ public class MainPanel : CanvasPanel
         AppendToggleControl("CHEATS_TOGGLEHEROCOLLIDER", () => DebugMod.heroColliderDisabled,
             BindableFunctions.ToggleHeroCollider);
         AppendBasicControl("CHEATS_KILLALL", BindableFunctions.KillAll);
+
+        // Keep this near the top, the dropdown opens downwards and is cut off at the bottom of the screen
+        AppendSectionHeader("CATEGORY_BOSSES");
+        AppendRow(1);
+        AppendDropdownControl("BOSSES_CHOOSE", () => BossFightManager.Current?.Name,
+            () => [.. BossFightList.All.Select(fight => fight.Name)],
+            name => BossFightManager.Start(BossFightList.All.First(fight => fight.Name == name)));
+        AppendRow(1);
+        AppendToggleControl("BOSSES_TOGGLEWAVES", () => DebugMod.settings.BossFightWaves,
+            BindableFunctions.ToggleBossFightWaves);
+        AppendRow(1, 1);
+        AppendBasicControl("BOSSES_RESTART", BindableFunctions.RestartBossFight);
+        AppendBasicControl("BOSSES_RETURN", BindableFunctions.ReturnFromBossFight);
 
         AppendSectionHeader("CATEGORY_MODUI");
         AppendRow(1, 1);
@@ -1414,6 +1429,34 @@ public class MainPanel : CanvasPanel
         }
 
         control.Build();
+
+        return controlPanel;
+    }
+
+    // Shows the name of the control while the getter returns null
+    private CanvasPanel AppendDropdownControl(string name, Func<string> getter, Func<List<string>> options, Action<string> onSelect)
+    {
+        string label = Localization.Get(name);
+
+        CanvasButton button = null;
+        CanvasPanel controlPanel = AppendButtonControl(name,
+            () => DropdownDialog.Instance.Toggle(button, options(), onSelect),
+            _ =>
+            {
+                string current = getter();
+                button.Toggled = current != null;
+                button.Text.Text = current ?? label;
+            });
+
+        button = controlPanel.Get<CanvasButton>("Button");
+        button.Text.Alignment = TextAnchor.MiddleLeft;
+
+        CanvasImage icon = controlPanel.Add(new CanvasImage("DropdownIcon"));
+        icon.LocalPosition = new Vector2(controlPanel.Size.x - controlPanel.Size.y, 0f);
+        icon.Size = new Vector2(controlPanel.Size.y, controlPanel.Size.y);
+        icon.SetImage(UICommon.images["IconDownMin"]);
+        icon.OnUpdate += () => icon.SetImage(
+            DropdownDialog.Instance.IsOpenFor(button) ? UICommon.images["IconUpMin"] : UICommon.images["IconDownMin"]);
 
         return controlPanel;
     }
