@@ -1,4 +1,5 @@
 using DebugMod.SaveStates;
+using DebugMod.UI.CommandPalette;
 using GlobalEnums;
 using Newtonsoft.Json;
 using System;
@@ -8,29 +9,30 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-namespace DebugMod.BossFights;
+namespace DebugMod.Fights;
 
 /// <summary>
-/// Runs boss fights as savestates which are generated from the state of the game before the first one, and never written to disk
+/// Runs fights as savestates which are generated from the state of the game before the first one, and never written to disk
 /// </summary>
-public static class BossFightManager
+public static class FightManager
 {
-    private const string SESSION_MARK_KEY = "BossFightSession";
+    private const string SESSION_MARK_KEY = "FightSession";
 
     /// <summary>The fight the player can restart or return from, null if there is none</summary>
-    public static BossFight Current => session?.Fight;
+    public static Fight Current => session?.Fight;
 
     /// <summary>Whether the player is in the arena of the current fight</summary>
     public static bool InArena => Current != null && DebugMod.GetSceneName() == Current.Scene;
 
-    private static BossFightSession session;
+    private static FightSession session;
     private static SaveState latestLoad;
-    private static BossFightSessionMark latestMark;
+    private static FightSessionMark latestMark;
 
     // Runs after the latest savestate load or scene change
     private static Coroutine finishLoad;
 
-    // At most one, which restarts the fight by itself after a victory, a defeat or an ending
+    // At most one, which restarts the fight by itself after a victory, a defeat or an ending.
+    // If the player has chosen to get a menu instead, this opens it and lasts until it is closed
     private static Coroutine pendingRestart;
     private static bool pendingAfterVictory;
 
@@ -50,7 +52,7 @@ public static class BossFightManager
         nameof(PlayerData.ToolLiquidsOverride)
     ];
 
-    static BossFightManager()
+    static FightManager()
     {
         SaveState.OnSave += OnSave;
         SaveState.BeforeLoad += OnBeforeLoad;
@@ -59,13 +61,13 @@ public static class BossFightManager
 
     #region operations
 
-    public static void Start(BossFight fight)
+    public static void Start(Fight fight)
     {
         if (!IsInGame()) return;
 
         // However many fights are started in a row, they all return to where the player was before the first one
-        BossFightSession previous = session;
-        BossFightSession next = previous == null ? CreateSession(fight) : SwitchFight(previous, fight);
+        FightSession previous = session;
+        FightSession next = previous == null ? CreateSession(fight) : SwitchFight(previous, fight);
         if (next == null) return;
 
         session = next;
@@ -78,8 +80,8 @@ public static class BossFightManager
             return;
         }
 
-        bool withWaves = includeWaves && fight.SkipWaves != null;
-        DebugMod.LogConsole($"Starting boss fight: {fight.Name}{(withWaves ? " (with enemy waves)" : "")}");
+        bool withWaves = includeWaves && fight is BossFight { SkipWaves: not null };
+        DebugMod.LogConsole($"Starting fight: {fight.Name}{(withWaves ? " (with enemy waves)" : "")}");
     }
 
     public static void Restart()
@@ -114,7 +116,7 @@ public static class BossFightManager
     {
         if (HeroController.SilentInstance) return true;
 
-        DebugMod.LogConsole("Boss fights are only available while a save file is loaded");
+        DebugMod.LogConsole("Fights are only available while a save file is loaded");
         return false;
     }
 
@@ -122,7 +124,7 @@ public static class BossFightManager
     {
         if (Current != null) return true;
 
-        DebugMod.LogConsole("No boss fight has been started");
+        DebugMod.LogConsole("No fight has been started");
         return false;
     }
 
@@ -131,7 +133,7 @@ public static class BossFightManager
     #region automatic restart
 
     /// <summary>
-    /// Called when Hornet is about to die, possibly on every frame until the fight restarts.
+    /// Called when Hornet is about to die, possibly on every frame until the fight restarts or the menu opens.
     /// Returns true if the death must not happen, since it would be written to the savefile.
     /// </summary>
     internal static bool PreventDeath()
@@ -147,7 +149,7 @@ public static class BossFightManager
 
         if (ScheduleRestart(new WaitForSecondsRealtime(0.3f)))
         {
-            DebugMod.LogConsole("Lethal damage prevented, restarting boss fight");
+            DebugMod.LogConsole($"Lethal damage prevented{(DebugMod.settings.MenuAfterFight ? "" : ", restarting fight")}");
         }
 
         return true;
@@ -158,13 +160,13 @@ public static class BossFightManager
         // In scaled time, so that pausing or freezing the game holds it
         if (ScheduleRestart(new WaitForSeconds(Current.Victory.RestartDelay), afterVictory: true))
         {
-            DebugMod.LogConsole("Boss fight won, restarting");
+            DebugMod.LogConsole($"Fight won{(DebugMod.settings.MenuAfterFight ? "" : ", restarting")}");
         }
     }
 
     /// <summary>
-    /// Restarts the fight after a delay, or on the next frame if that is null. Returns false if a restart is already
-    /// pending. A restart after a victory has the longest delay, so it is replaced by any other kind of restart.
+    /// Restarts the fight or opens the menu after a delay, or on the next frame if that is null. Returns false if that
+    /// is already pending or the menu is open. After a victory the delay is the longest, so it is replaced by any other.
     /// </summary>
     private static bool ScheduleRestart(object delay, bool afterVictory = false)
     {
@@ -180,10 +182,47 @@ public static class BossFightManager
     {
         yield return delay;
 
-        // Loading would be refused until then, and log that every time
-        while (CanRestart() && HeroController.instance.cState.transitioning)
+        float inventoryTime = 0f;
+        while (CanRestart())
         {
+            // Loading would be refused until then, and log that every time
+            bool mustWait = HeroController.instance.cState.transitioning;
+
+            // These read the same buttons as the menu. Dialogues and popups do too, but are left alone:
+            // while the game is frozen they hardly get any further, and the load that follows undoes it
+            if (DebugMod.settings.MenuAfterFight)
+            {
+                if (GameManager.instance.isPaused || CommandPaletteController.IsOpen)
+                {
+                    mustWait = true;
+                }
+                else if (PlayerData.instance.isInventoryOpen && inventoryTime < 1f)
+                {
+                    // Given up after a while, as the flag could be wrong
+                    inventoryTime += Time.unscaledDeltaTime;
+                    EventRegister.SendEvent("INVENTORY CANCEL");
+                    mustWait = true;
+                }
+            }
+
+            if (!mustWait) break;
             yield return null;
+        }
+
+        if (CanRestart() && DebugMod.settings.MenuAfterFight && FightMenu.Open())
+        {
+            // The menu must not be replaced by another restart
+            pendingAfterVictory = false;
+
+            // Loads close the menu and stop this. But the arena can also be left without one, like by quitting
+            while (FightMenu.IsOpen && CanRestart() && !HeroController.instance.cState.transitioning)
+            {
+                yield return null;
+            }
+
+            FightMenu.Close();
+            pendingRestart = null;
+            yield break;
         }
 
         // Cleared before the load, which would otherwise stop this coroutine while it is running
@@ -194,8 +233,9 @@ public static class BossFightManager
             SaveStateManager.LoadState(session.FightState);
         }
 
-        // Checked even if the load lockout is overridden, as this must not interrupt a load the player has started
-        static bool CanRestart() => InArena && SaveState.loadingSavestate == null;
+        // Checked even if the load lockout is overridden, as this must not interrupt a load the player has started.
+        // Hornet can be gone before the arena is, when the player quits
+        static bool CanRestart() => InArena && SaveState.loadingSavestate == null && HeroController.SilentInstance;
     }
 
     private static void StopPendingRestart()
@@ -205,11 +245,13 @@ public static class BossFightManager
             DebugMod.instance.StopCoroutine(pendingRestart);
             pendingRestart = null;
         }
+
+        FightMenu.Close();
     }
 
     private static void StopAutoRestart()
     {
-        BossFightVictoryWatcher.Stop();
+        FightVictoryWatcher.Stop();
         StopPendingRestart();
     }
 
@@ -219,7 +261,8 @@ public static class BossFightManager
 
     /// <summary>
     /// Called before every scene change. The game saves after an ending, so when one is about to start
-    /// in the arena of the current fight, this restarts the fight and returns true to cancel the scene change.
+    /// in the arena of the current fight, this returns true to cancel the scene change, and restarts the fight
+    /// or opens the menu instead.
     /// </summary>
     internal static bool PreventEnding(string scene)
     {
@@ -229,7 +272,7 @@ public static class BossFightManager
         // The player can already be restarting or returning
         if (SaveState.loadingSavestate == null && ScheduleRestart(null))
         {
-            DebugMod.LogConsole("Boss fight won, restarting instead of playing the ending");
+            DebugMod.LogConsole($"Fight won, {(DebugMod.settings.MenuAfterFight ? "skipping" : "restarting instead of playing")} the ending");
         }
 
         return true;
@@ -253,14 +296,14 @@ public static class BossFightManager
         yield return new WaitUntil(() => !GameManager.instance.isLoading);
 
         // The player has come back to the arena
-        if (InArena && SaveState.loadingSavestate == null) BossFightVictoryWatcher.Start(Current, OnVictory);
+        if (InArena && SaveState.loadingSavestate == null) FightVictoryWatcher.Start(Current, OnVictory);
     }
 
     private static void OnSave(SaveState state)
     {
         if (session == null) return;
 
-        state.data.customData[SESSION_MARK_KEY] = JsonConvert.SerializeObject(new BossFightSessionMark
+        state.data.customData[SESSION_MARK_KEY] = JsonConvert.SerializeObject(new FightSessionMark
         {
             ReturnId = session.ReturnId,
             Fight = session.Fight.Name,
@@ -269,11 +312,11 @@ public static class BossFightManager
     }
 
     /// <summary>Gets the mark of a savestate which was made during the current session, null for all others</summary>
-    private static BossFightSessionMark GetSessionMark(SaveState state)
+    private static FightSessionMark GetSessionMark(SaveState state)
     {
         if (state.data.customData?.TryGetValue(SESSION_MARK_KEY, out string json) != true) return null;
 
-        BossFightSessionMark mark = JsonConvert.DeserializeObject<BossFightSessionMark>(json);
+        FightSessionMark mark = JsonConvert.DeserializeObject<FightSessionMark>(json);
         return mark.ReturnId == session.ReturnId ? mark : null;
     }
 
@@ -285,9 +328,9 @@ public static class BossFightManager
         StopAutoRestart();
         latestLoad = state;
         latestMark = GetSessionMark(state);
-        includeWaves = DebugMod.settings.BossFightWaves;
+        includeWaves = DebugMod.settings.BossWaves;
 
-        BossFightReset.BeforeLoad();
+        FightReset.BeforeLoad();
 
         if (OwnsState(state))
         {
@@ -312,13 +355,13 @@ public static class BossFightManager
             {
                 // Returning would throw away the progress made after this load
                 Reset();
-                DebugMod.LogConsole("Another savestate was loaded, can no longer return from the boss fight");
+                DebugMod.LogConsole("Another savestate was loaded, can no longer return from the fight");
                 return;
             }
 
             if (session.Fight.Name != latestMark.Fight)
             {
-                session = SwitchFight(session, BossFightList.All.First(fight => fight.Name == latestMark.Fight));
+                session = SwitchFight(session, BossFightList.All.Concat<Fight>(ArenaFightList.All).First(fight => fight.Name == latestMark.Fight));
             }
         }
 
@@ -331,7 +374,7 @@ public static class BossFightManager
         // The event is raised while boss scenes can still be loading
         yield return new WaitUntil(() => SaveState.loadingSavestate == null && !GameManager.instance.isLoading);
 
-        BossFightReset.AfterLoad();
+        FightReset.AfterLoad();
 
         if (state == session.ReturnState)
         {
@@ -355,12 +398,12 @@ public static class BossFightManager
         bool isNewFight = state == session.FightState;
         if (isNewFight) RefillHero();
 
-        if (InArena) BossFightVictoryWatcher.Start(Current, OnVictory);
+        if (InArena) FightVictoryWatcher.Start(Current, OnVictory);
 
         if (!isNewFight) yield break;
 
         // These can wait for the player, so they have to come last
-        IEnumerator[] routines = [Current.AfterLoad?.Invoke(), includeWaves ? null : Current.SkipWaves?.Invoke()];
+        IEnumerator[] routines = [Current.AfterLoad?.Invoke(), includeWaves ? null : (Current as BossFight)?.SkipWaves?.Invoke()];
         foreach (IEnumerator routine in routines)
         {
             // Not yielded as a whole, since a nested coroutine could outlive this one when it is stopped
@@ -395,7 +438,7 @@ public static class BossFightManager
     #region state creation
 
     /// <summary>Starts a session which returns to the current state of the game, null if that is not possible</summary>
-    private static BossFightSession CreateSession(BossFight fight)
+    private static FightSession CreateSession(Fight fight)
     {
         HeroControllerStates cState = HeroController.instance.cState;
 
@@ -403,7 +446,7 @@ public static class BossFightManager
         if (SaveState.loadingSavestate != null || cState.transitioning || cState.dead || cState.hazardDeath
             || !GameManager.instance.IsGameplayScene())
         {
-            DebugMod.LogConsole("Cannot start a boss fight while loading, in a cutscene or dead");
+            DebugMod.LogConsole("Cannot start a fight while loading, in a cutscene or dead");
             return null;
         }
 
@@ -416,7 +459,7 @@ public static class BossFightManager
 
         SaveState returnState = SaveStateManager.SaveNewState();
 
-        return new BossFightSession
+        return new FightSession
         {
             Fight = fight,
             FightState = CreateFightState(fight, returnState),
@@ -445,9 +488,9 @@ public static class BossFightManager
     }
 
     /// <summary>Creates a session for another fight, which returns to the same state</summary>
-    private static BossFightSession SwitchFight(BossFightSession from, BossFight fight)
+    private static FightSession SwitchFight(FightSession from, Fight fight)
     {
-        return new BossFightSession
+        return new FightSession
         {
             Fight = fight,
             FightState = CreateFightState(fight, from.ReturnState),
@@ -461,11 +504,11 @@ public static class BossFightManager
     /// Creates the start of a fight from the state to return to, never from the current state of the game,
     /// so that nothing the player or an earlier fight has changed is carried over
     /// </summary>
-    private static SaveState CreateFightState(BossFight fight, SaveState origin)
+    private static SaveState CreateFightState(Fight fight, SaveState origin)
     {
         SaveState.SaveStateData data = origin.data.DeepCopy();
 
-        data.saveStateIdentifier = $"Boss fight: {fight.Name}";
+        data.saveStateIdentifier = $"Fight: {fight.Name}";
         data.saveScene = fight.Scene;
         data.loadedScenes = [fight.Scene];
         data.loadedSceneActiveScenes = [fight.Scene];
@@ -550,7 +593,7 @@ public static class BossFightManager
         }
     }
 
-    private static void ApplyFight(PlayerData pd, BossFight fight)
+    private static void ApplyFight(PlayerData pd, Fight fight)
     {
         pd.blackThreadWorld = fight.Act3;
         if (fight.Act3)
@@ -562,14 +605,14 @@ public static class BossFightManager
         foreach (string flag in fight.SetTrue) SetFlag(pd, fight, flag, true);
         foreach (string flag in fight.SetFalse) SetFlag(pd, fight, flag, false);
 
-        foreach (BossFightQuest quest in fight.Quests)
+        foreach (FightQuest quest in fight.Quests)
         {
             pd.QuestCompletionData.SetData(quest.Name, new QuestCompletionData.Completion
             {
                 HasBeenSeen = true,
-                IsAccepted = quest.State != BossFightQuestState.NotAccepted,
-                IsCompleted = quest.State == BossFightQuestState.Completed,
-                WasEverCompleted = quest.State == BossFightQuestState.Completed
+                IsAccepted = quest.State != FightQuestState.NotAccepted,
+                IsCompleted = quest.State == FightQuestState.Completed,
+                WasEverCompleted = quest.State == FightQuestState.Completed
             });
         }
 
@@ -577,12 +620,12 @@ public static class BossFightManager
     }
 
     // PlayerData.SetBool() can write to the current PlayerData even when called on another instance
-    private static void SetFlag(PlayerData pd, BossFight fight, string name, bool value)
+    private static void SetFlag(PlayerData pd, Fight fight, string name, bool value)
     {
         FieldInfo field = typeof(PlayerData).GetField(name);
         if (field?.FieldType != typeof(bool))
         {
-            DebugMod.LogError($"Boss fight {fight.Name} uses an unknown PlayerData bool: {name}");
+            DebugMod.LogError($"Fight {fight.Name} uses an unknown PlayerData bool: {name}");
             return;
         }
 

@@ -1,4 +1,4 @@
-﻿using DebugMod.BossFights;
+﻿using DebugMod.Fights;
 using DebugMod.Helpers;
 using DebugMod.SaveStates;
 using DebugMod.UI.Canvas;
@@ -28,8 +28,8 @@ public class SaveStatesPanel : CanvasPanel
     static SaveStatesPanel()
     {
         SaveStateManager.PackChanged += () => Instance?.PackChanged();
-        // Returning from a boss fight restores all progress
-        SaveState.AfterLoad += state => loadedAnySavestate |= !BossFightManager.OwnsState(state);
+        // Returning from a fight restores all progress
+        SaveState.AfterLoad += state => loadedAnySavestate |= !FightManager.OwnsState(state);
     }
 
     public static void BuildPanel()

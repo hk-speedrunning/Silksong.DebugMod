@@ -1,4 +1,5 @@
-﻿using DebugMod.Keybinds;
+﻿using DebugMod.Fights;
+using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using System;
 using System.Collections;
@@ -81,6 +82,9 @@ public static partial class BindableFunctions
     [BindableMethod(name = "TIME_ADVANCEFRAME", category = "CATEGORY_TIME")]
     public static void AdvanceFrame()
     {
+        // The menu keeps the game frozen, so the frame would only end during the next fight, and freeze that
+        if (FightMenu.IsOpen) return;
+
         if (TimeScale.Frozen == false) TimeScale.Frozen = true;
         frameCounter++;
         GameManager.instance.StartCoroutine(AdvanceMyFrame());

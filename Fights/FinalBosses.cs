@@ -1,7 +1,7 @@
 using DebugMod.Helpers;
 using UnityEngine;
 
-namespace DebugMod.BossFights;
+namespace DebugMod.Fights;
 
 /// <summary>
 /// Undoes what the endings of Grand Mother Silk and Lost Lace do to objects which outlive the arena.

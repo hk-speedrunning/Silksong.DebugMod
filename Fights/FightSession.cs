@@ -2,14 +2,14 @@ using DebugMod.SaveStates;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace DebugMod.BossFights;
+namespace DebugMod.Fights;
 
 /// <summary>
-/// A started boss fight, together with everything needed to restart it and to return from it
+/// A started fight, together with everything needed to restart it and to return from it
 /// </summary>
-internal sealed class BossFightSession
+internal sealed class FightSession
 {
-    public BossFight Fight;
+    public Fight Fight;
     public SaveState FightState;
 
     /// <summary>The state from before the first fight, which all later fights are generated from as well</summary>

@@ -1,4 +1,4 @@
-using DebugMod.BossFights;
+using DebugMod.Fights;
 using HarmonyLib;
 using System.Collections;
 using UnityEngine;
@@ -45,9 +45,9 @@ public static partial class BasePatches
     [HarmonyPrefix]
     private static bool GameManager_BeginSceneTransition(GameManager.SceneLoadInfo info)
     {
-        if (BossFightManager.PreventEnding(info.SceneName)) return false;
+        if (FightManager.PreventEnding(info.SceneName)) return false;
 
-        BossFightManager.OnSceneTransition();
+        FightManager.OnSceneTransition();
         DebugMod.OnLevelUnload();
         return true;
     }
@@ -57,7 +57,7 @@ public static partial class BasePatches
     [HarmonyPrefix]
     private static bool GameManager_ChangeToScene(string targetScene)
     {
-        return !BossFightManager.PreventEnding(targetScene);
+        return !FightManager.PreventEnding(targetScene);
     }
 
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.LoadScene))]

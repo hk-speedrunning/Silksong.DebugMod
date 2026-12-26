@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace DebugMod.BossFights;
+namespace DebugMod.Fights;
 
 /// <summary>
-/// Undoes what a savestate load does not reset, so that nothing leaks from a boss fight into the next one or out of it.
+/// Undoes what a savestate load does not reset, so that nothing leaks from a fight into the next one or out of it.
 /// Most changes are not in here, as they are already undone by the savestate or by the game when the scene changes.
 /// </summary>
-internal static class BossFightReset
+internal static class FightReset
 {
     // Missing from savestates, with their values outside of fights. Accessed by name since they may not exist on every patch
     private static readonly (string Name, object Value)[] unsavedFields =
@@ -25,7 +25,7 @@ internal static class BossFightReset
     private static readonly HashSet<string> failedSteps = [];
 
     /// <summary>
-    /// Called for every load that begins while there is a boss fight session.
+    /// Called for every load that begins while there is a fight session.
     /// The old scene still exists, and the PlayerData has not been replaced yet.
     /// </summary>
     public static void BeforeLoad()
@@ -64,7 +64,7 @@ internal static class BossFightReset
             // It would probably fail on every load
             if (failedSteps.Add(step.Method.Name))
             {
-                DebugMod.LogError($"Failed to undo a change made by a boss fight ({step.Method.Name}): {e}");
+                DebugMod.LogError($"Failed to undo a change made by a fight ({step.Method.Name}): {e}");
             }
         }
     }

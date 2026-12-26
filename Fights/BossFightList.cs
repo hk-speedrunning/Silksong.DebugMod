@@ -6,7 +6,7 @@ using DebugMod.SaveStates;
 using GlobalEnums;
 using UnityEngine;
 
-namespace DebugMod.BossFights;
+namespace DebugMod.Fights;
 
 /// <summary>
 /// All available boss fights. Bosses that have been met before skip their long introduction,
@@ -202,7 +202,7 @@ public static class BossFightList
             Scene = "Bone_East_08", ExtraScenes = ["Bone_East_08_boss_beastfly"], Position = new(71.2f, 7.5f),
             SetTrue = [nameof(PlayerData.defeatedSongGolem)],
             SetFalse = [nameof(PlayerData.defeatedBoneFlyerGiantGolemScene)],
-            Quests = [new("Beastfly Hunt", BossFightQuestState.Accepted)],
+            Quests = [new("Beastfly Hunt", FightQuestState.Accepted)],
             // The boss is gone once the quest can be turned in
             Prepare = pd => pd.Collectables.SetData("Beastfly Remains", default),
             Victory = new() { Flag = nameof(PlayerData.defeatedBoneFlyerGiantGolemScene) }
@@ -276,7 +276,7 @@ public static class BossFightList
             // Starts by calling Shakra at the pole and talking to her
             Name = "Shakra", Scene = "Greymoor_08", ExtraScenes = ["Greymoor_08_mapper"], Position = new(20f, 4.6f),
             SetTrue = [nameof(PlayerData.defeatedVampireGnatBoss), nameof(PlayerData.mapperSparIntro)],
-            Quests = [new("Shakra Final Quest", BossFightQuestState.Completed)],
+            Quests = [new("Shakra Final Quest", FightQuestState.Completed)],
             Prepare = MoveCaravanOutOfGreymoor,
             // Not the event at the end of the fight, which is also sent when walking away from it
             Victory = new() { FsmObject = "Mapper Spar NPC", FsmName = "Dialogue", FsmBool = "Shakra Defeated" }
@@ -284,7 +284,7 @@ public static class BossFightList
         new()
         {
             Name = "Summoned Saviour", Scene = "Bone_Steel_Servant", Position = new(38.3f, 5.1f), FacingRight = false,
-            Quests = [new("Steel Sentinel Pt2", BossFightQuestState.NotAccepted)],
+            Quests = [new("Steel Sentinel Pt2", FightQuestState.NotAccepted)],
             Victory = new() { Enemy = "Battle Scene/Wave 1/Abyss Mass" }
         },
         new()
@@ -320,7 +320,7 @@ public static class BossFightList
             Name = "Tormented Trobbio", Scene = "Library_13", Position = new(60.5f, 14.6f), Act3 = true,
             SetTrue = [nameof(PlayerData.encounteredTormentedTrobbio)],
             SetFalse = [nameof(PlayerData.defeatedTormentedTrobbio), nameof(PlayerData.tormentedTrobbioLurking)],
-            Quests = [new("Tormented Trobbio", BossFightQuestState.Accepted)],
+            Quests = [new("Tormented Trobbio", FightQuestState.Accepted)],
             Victory = new() { Enemy = "Boss Scene TormentedTrobbio/Tormented Trobbio" }
         },
         new()
@@ -328,14 +328,14 @@ public static class BossFightList
             // Starts by hitting and then talking to Pinstress
             Name = "Pinstress", Scene = "Peak_07", Position = new(32.8f, 88.9f), Act3 = true,
             SetTrue = [nameof(PlayerData.PinstressPeakBattleAccepted)],
-            Quests = [new("Pinstress Battle", BossFightQuestState.Accepted)],
+            Quests = [new("Pinstress Battle", FightQuestState.Accepted)],
             Victory = new() { Enemy = "Pinstress Scene/Pinstress Boss" }
         },
         new()
         {
             Name = "Lost Garmond", Scene = "Coral_33", Position = new(45f, 61.6f), FacingRight = false, Act3 = true,
             SetFalse = [nameof(PlayerData.garmondBlackThreadDefeated)],
-            Quests = [new("Garmond Black Threaded", BossFightQuestState.Accepted)],
+            Quests = [new("Garmond Black Threaded", FightQuestState.Accepted)],
             Victory = new() { Flag = nameof(PlayerData.garmondBlackThreadDefeated) }
         },
         new()

@@ -27,17 +27,19 @@ This is a _non-exhaustive_ list!
 - View debug information in the overlay.
 - ### Savestates:
   - Set & load complete savestates, reverting all changes to Hornet's inventory, wish & journal progress, world state & much more.
-  - Automatically load savestate on death for instant retries. In the arena of a boss fight, the fight restarts instead.
+  - Automatically load savestate on death for instant retries. In the arena of a fight, the fight restarts instead.
   - Store savestates to file, and use downloaded savestate packs to practice easily.
     - Many savestate packs for common speedrun categories are available in the [Silksong Speedrunning Megathread](https://silksong-megathread.fyi/)
   - **_Warning: Loading savestates will overwrite your savefile with no undo option!_**
-- ### Boss Fights:
+- ### Fights:
   - Pick a boss from a list to be taken straight to its arena with the fight ready to start, using the loadout you had before the first fight.
   - Some bosses are in the list twice, the second time in their void form from act 3.
+  - The hardest arenas without a boss have a list of their own, such as the High Halls and the Coral Tower, as a whole or one chamber at a time.
   - Skip the waves of enemies that come before some bosses, or include them to play the fight as in the real game.
   - The fight restarts by itself after you win or lose it, and you can also restart it at any time.
+  - With `Menu After Fights` turned on, a menu lets you restart, pick another boss or arena, or return instead, also with a controller.
   - Every start and restart begins with the state from before the first fight, so everything you change in between is gone, including your loadout.
-  - However many bosses you pick in a row, returning once brings back the state from before the first one.
+  - However many fights you pick in a row, returning once brings back the state from before the first one.
   - Achievements can't be unlocked from the start of the first fight until you return.
   - **_Warning: Quitting, resting at a bench or dying outside of the arena before you return, as well as winning certain fights, writes the fight's state to your savefile, including the changed act & Steel Soul being turned off! To restore it, use `Return from Fight`, then save at a bench or quit through the menu. Once you have quit during a fight, it is too late for that._**
 - ### Gameplay:

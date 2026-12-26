@@ -1,5 +1,5 @@
 using BepInEx;
-using DebugMod.BossFights;
+using DebugMod.Fights;
 using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
@@ -149,7 +149,17 @@ public partial class DebugMod : BaseUnityPlugin
         catch (Exception e)
         {
             // The rest of the mod works without these
-            LogError($"Achievements can be unlocked during boss fights: {e}");
+            LogError($"Achievements can be unlocked during fights: {e}");
+        }
+
+        try
+        {
+            harmony.PatchAll(typeof(FightMenuPatches));
+        }
+        catch (Exception e)
+        {
+            // The menu can still be used without these
+            LogError($"The game can be paused in the fight menu: {e}");
         }
 
         SceneManager.activeSceneChanged += LevelActivated;
@@ -274,7 +284,7 @@ public partial class DebugMod : BaseUnityPlugin
     internal static void LoadCharacter()
     {
         ConsolePanel.Instance?.Reset();
-        BossFightManager.Reset();
+        FightManager.Reset();
 
         playerInvincible = false;
         infiniteHP = false;

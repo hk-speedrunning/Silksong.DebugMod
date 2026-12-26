@@ -1,3 +1,4 @@
+using DebugMod.Fights;
 using DebugMod.Hitbox;
 using DebugMod.MonoBehaviours;
 using DebugMod.UI.Canvas;
@@ -31,7 +32,7 @@ public static partial class BasePatches
     [HarmonyPrefix]
     private static void SetCursorVisible(ref bool value)
     {
-        if (DebugMod.settings.ShowCursorWhileUnpaused)
+        if (DebugMod.settings.ShowCursorWhileUnpaused || FightMenu.ShowsCursor)
         {
             UIManager.instance.inputModule.allowMouseInput = true;
             value = true;

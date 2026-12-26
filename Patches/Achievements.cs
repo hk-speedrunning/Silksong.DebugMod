@@ -1,4 +1,4 @@
-using DebugMod.BossFights;
+using DebugMod.Fights;
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Reflection;
 namespace DebugMod.Patches;
 
 /// <summary>
-/// Blocks achievements and menu styles while there is a boss fight to return from, since returning can't undo them
+/// Blocks achievements and menu styles while there is a fight to return from, since returning can't undo them
 /// </summary>
 [HarmonyPatch]
 internal static class AchievementPatches
@@ -30,11 +30,11 @@ internal static class AchievementPatches
         AccessTools.GetDeclaredMethods(method.Type).Where(declared => declared.Name == method.Name));
 
     [HarmonyPrefix]
-    private static bool BlockDuringBossFight(MethodBase __originalMethod, object[] __args)
+    private static bool BlockDuringFight(MethodBase __originalMethod, object[] __args)
     {
-        if (BossFightManager.Current == null) return true;
+        if (FightManager.Current == null) return true;
 
-        DebugMod.LogDebug($"Blocked during a boss fight: {__originalMethod.Name}({string.Join(", ", __args)})");
+        DebugMod.LogDebug($"Blocked during a fight: {__originalMethod.Name}({string.Join(", ", __args)})");
         return false;
     }
 }

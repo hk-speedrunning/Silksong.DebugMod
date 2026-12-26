@@ -1,4 +1,4 @@
-using DebugMod.BossFights;
+using DebugMod.Fights;
 using DebugMod.Helpers;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
@@ -154,7 +154,7 @@ public static partial class BasePatches
 
         if (!WillDie()) return;
 
-        if (BossFightManager.PreventDeath())
+        if (FightManager.PreventDeath())
         {
             amount = 0;
             return;
@@ -171,8 +171,8 @@ public static partial class BasePatches
             {
                 yield return new WaitForSecondsRealtime(0.3f);
 
-                // Otherwise a boss fight has been entered in the meantime
-                if (!BossFightManager.InArena)
+                // Otherwise a fight has been entered in the meantime
+                if (!FightManager.InArena)
                 {
                     SaveStateManager.LoadState(SaveStateManager.GetQuickState());
                 }
@@ -185,7 +185,7 @@ public static partial class BasePatches
     [HarmonyPrefix]
     private static bool HeroController_Die(ref IEnumerator __result)
     {
-        if (!BossFightManager.PreventDeath()) return true;
+        if (!FightManager.PreventDeath()) return true;
 
         // Callers start this as a coroutine, so it can't be null
         __result = Enumerable.Empty<object>().GetEnumerator();

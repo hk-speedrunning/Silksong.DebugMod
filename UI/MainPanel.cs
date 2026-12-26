@@ -1,4 +1,4 @@
-using DebugMod.BossFights;
+using DebugMod.Fights;
 using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
@@ -42,7 +42,7 @@ public class MainPanel : CanvasPanel
     [
         "CATEGORY_CHEATS",
         "CATEGORY_SAVESTATES",
-        "CATEGORY_BOSSES",
+        "CATEGORY_FIGHTS",
         "CATEGORY_MODUI",
         "CATEGORY_TIME",
         "CATEGORY_ENEMIES",
@@ -100,17 +100,20 @@ public class MainPanel : CanvasPanel
         AppendBasicControl("CHEATS_KILLALL", BindableFunctions.KillAll);
 
         // Keep this near the top, the dropdown opens downwards and is cut off at the bottom of the screen
-        AppendSectionHeader("CATEGORY_BOSSES");
+        AppendSectionHeader("CATEGORY_FIGHTS");
         AppendRow(1);
-        AppendDropdownControl("BOSSES_CHOOSE", () => BossFightManager.Current?.Name,
-            () => [.. BossFightList.All.Select(fight => fight.Name)],
-            name => BossFightManager.Start(BossFightList.All.First(fight => fight.Name == name)));
+        AppendFightControl("FIGHTS_CHOOSEBOSS", BossFightList.All);
         AppendRow(1);
-        AppendToggleControl("BOSSES_TOGGLEWAVES", () => DebugMod.settings.BossFightWaves,
-            BindableFunctions.ToggleBossFightWaves);
+        AppendFightControl("FIGHTS_CHOOSEARENA", ArenaFightList.All);
+        AppendRow(1);
+        AppendToggleControl("FIGHTS_TOGGLEBOSSWAVES", () => DebugMod.settings.BossWaves,
+            BindableFunctions.ToggleBossWaves);
+        AppendRow(1);
+        AppendToggleControl("FIGHTS_TOGGLEMENU", () => DebugMod.settings.MenuAfterFight,
+            BindableFunctions.ToggleFightMenu);
         AppendRow(1, 1);
-        AppendBasicControl("BOSSES_RESTART", BindableFunctions.RestartBossFight);
-        AppendBasicControl("BOSSES_RETURN", BindableFunctions.ReturnFromBossFight);
+        AppendBasicControl("FIGHTS_RESTART", BindableFunctions.RestartFight);
+        AppendBasicControl("FIGHTS_RETURN", BindableFunctions.ReturnFromFight);
 
         AppendSectionHeader("CATEGORY_MODUI");
         AppendRow(1, 1);
@@ -1431,6 +1434,13 @@ public class MainPanel : CanvasPanel
         control.Build();
 
         return controlPanel;
+    }
+
+    private void AppendFightControl(string name, IReadOnlyList<Fight> fights)
+    {
+        AppendDropdownControl(name, () => fights.Contains(FightManager.Current) ? FightManager.Current.Name : null,
+            () => [.. fights.Select(fight => fight.Name)],
+            selected => FightManager.Start(fights.First(fight => fight.Name == selected)));
     }
 
     // Shows the name of the control while the getter returns null
