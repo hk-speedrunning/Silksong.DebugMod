@@ -484,6 +484,11 @@ public static class BossFightManager
         data.savedSd = JsonUtility.FromJson<SceneData>(JsonUtility.ToJson(data.savedSd));
 
         ResetScenes(data, [fight.Scene, .. fight.ExtraScenes]);
+        foreach (string id in fight.Opened)
+        {
+            data.savedSd.persistentBools.SetValue(new PersistentItemData<bool> { SceneName = fight.Scene, ID = id, Value = true });
+        }
+
         ResetHero(data.savedPd);
         ApplyFight(data.savedPd, fight);
 

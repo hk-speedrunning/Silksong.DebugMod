@@ -30,6 +30,9 @@ public static class BossFightList
             Name = "Moss Mother", Scene = "Tut_03", Position = new(66f, 17.6f), FacingRight = false,
             SetTrue = [nameof(PlayerData.encounteredMossMother)],
             SetFalse = [nameof(PlayerData.defeatedMossMother)],
+            // The arena stays dark until the vines are cut. Without them, nothing blocks the way to the scene in which Hornet
+            // collapses at the start of the game
+            Opened = ["Moss Vine Cluster", "Moss Vine Cluster (1)", "Weakness Scene"],
             Victory = new() { Flag = nameof(PlayerData.defeatedMossMother) }
         },
         new()
@@ -138,6 +141,8 @@ public static class BossFightList
         {
             Name = "Moss Mother (Weavenest Atla)", VoidName = "Moss Mother (Weavenest Atla, Void)",
             Scene = "Weave_03", Position = new(22f, 20.6f), FacingRight = false,
+            // The arena stays dark until this is cut
+            Opened = ["Moss Vine Cluster (2)"],
             Victory = new() { Event = "BOSS BATTLE END" }
         },
         new()
@@ -370,6 +375,7 @@ public static class BossFightList
             Name = "Gurr the Outcast", Scene = "Bone_East_18b", Position = new(172f, 18.2f),
             SetTrue = [nameof(PlayerData.encounteredAntTrapper)],
             SetFalse = [nameof(PlayerData.defeatedAntTrapper)],
+            AfterLoad = HideGurr,
             Victory = new() { Enemy = "Boss Scene/Bone Hunter Trapper" }
         },
         new()
@@ -536,6 +542,19 @@ public static class BossFightList
         if (approaches && approaches.ActiveStateName == "R")
         {
             approaches.SetState("Pause");
+        }
+
+        yield break;
+    }
+
+    // He only hides after half a second, and until then he deals contact damage at the bottom of the shaft Hornet starts in.
+    // Usually that is over long before the player has fallen all the way down
+    private static IEnumerator HideGurr()
+    {
+        PlayMakerFSM gurr = Utils.FindFSM("Bone Hunter Trapper", "Control");
+        if (gurr && gurr.ActiveStateName == "Init")
+        {
+            gurr.SetState("Set HPs");
         }
 
         yield break;

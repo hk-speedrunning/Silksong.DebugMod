@@ -22,6 +22,11 @@ public sealed class BossFight
     /// <summary>PlayerData bools, use nameof() as fields added in DLC do not exist on older patches</summary>
     public string[] SetTrue = [];
     public string[] SetFalse = [];
+    /// <summary>
+    /// Names of objects in the arena that are already broken or opened, as the player always does that on the way in.
+    /// Some of them would otherwise hide the arena
+    /// </summary>
+    public string[] Opened = [];
     public BossFightQuest[] Quests = [];
     /// <summary>Changes to PlayerData that are not bools. Receives a copy, not the current PlayerData</summary>
     public Action<PlayerData> Prepare;
