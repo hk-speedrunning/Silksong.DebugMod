@@ -7,6 +7,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
@@ -25,6 +26,12 @@ public class SaveState
 
     //used to stop double loads
     public static SaveState loadingSavestate { get; private set; }
+
+    private static SaveState latestLoad;
+
+    // Accessed by name since it may not exist on every patch
+    private static readonly FieldInfo pauseCapturedHeroBodyField = typeof(GameManager)
+        .GetField(nameof(GameManager.pauseCapturedHeroBody), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
     public static bool LoadDuped { get; set; }
 
@@ -263,6 +270,9 @@ public class SaveState
         loadingStateTimer.Start();
 
         loadingSavestate = this;
+        latestLoad = this;
+        Vector3 previousPos = HeroController.instance.transform.position;
+        string previousScene = GameManager.instance.GetSceneNameString();
 
         IEnumerator enumerator = LoadImpl();
         while (true)
@@ -291,6 +301,13 @@ public class SaveState
 
         loadingSavestate = null;
 
+        // In the same room, both the player and the room itself can bring her back to where she was
+        if (previousScene != data.saveScene)
+        {
+            // Runs on Hornet, so that it ends with her if the player quits
+            HeroController.instance.StartCoroutine(CheckHeroPosition(previousPos));
+        }
+
         loadingStateTimer.Stop();
         TimeSpan loadingStateTime = loadingStateTimer.Elapsed;
         DebugMod.LogConsole("Loaded savestate in " + loadingStateTime.ToString(@"ss\.fff") + "s");
@@ -315,7 +332,7 @@ public class SaveState
             if (Physics2D.IsTouching(HeroController.instance.GetComponent<Collider2D>(), water.GetComponent<Collider2D>()))
             {
                 yield return new WaitUntil(() => GameManager.instance.sceneLoad == null);
-                HeroController.instance.transform.position = data.savePos;
+                PositionHero();
                 HeroController.instance.GetComponent<BoxCollider2D>().enabled = false;
                 HeroController.instance.GetComponent<BoxCollider2D>().enabled = true;
                 break;
@@ -559,8 +576,7 @@ public class SaveState
             yield return null;
         }
 
-        HeroController.instance.transform.position = data.savePos;
-        DebugMod.noclipPos = HeroController.instance.transform.position;
+        PositionHero();
         HeroController.instance.transitionState = HeroTransitionState.WAITING_TO_TRANSITION;
         if (data.isKinematized) HeroController.instance.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
         if (data.facingLeft) HeroController.instance.FaceLeft();
@@ -609,8 +625,7 @@ public class SaveState
         yield return new WaitUntil(() => !GameManager.instance.isLoading);
 
         // For redundancy
-        HeroController.instance.transform.position = data.savePos;
-        DebugMod.noclipPos = HeroController.instance.transform.position;
+        PositionHero();
 
         //pause fixes from homothety
         if (GameManager.instance.isPaused)
@@ -629,6 +644,58 @@ public class SaveState
 
         //set timescale back
         TimeScale.Frozen = false;
+    }
+
+    /// <summary>
+    /// Moves Hornet to the saved position, and prevents that she is moved back to where she was before the load.
+    /// The game stores the position of her body when it is paused or the inventory opens, and restores it when either
+    /// ends. Loading ends a pause without that, so it would only happen afterwards, once the load closes the inventory.
+    /// Her body might also stay behind if only the transform is moved, but that has not been confirmed.
+    /// </summary>
+    internal void PositionHero()
+    {
+        Transform hero = HeroController.instance.transform;
+        Rigidbody2D rb2d = HeroController.instance.GetComponent<Rigidbody2D>();
+
+        // Turned off in between, so that it forgets the old position
+        RigidbodyInterpolation2D interpolation = rb2d.interpolation;
+        rb2d.interpolation = RigidbodyInterpolation2D.None;
+        hero.position = data.savePos;
+        rb2d.position = data.savePos;
+        Physics2D.SyncTransforms();
+        rb2d.interpolation = interpolation;
+
+        pauseCapturedHeroBodyField?.SetValue(GameManager.instance, false);
+
+        DebugMod.noclipPos = hero.position;
+    }
+
+    // Only looks for the position from before the load, as the room itself can have moved her anywhere else
+    private IEnumerator CheckHeroPosition(Vector3 previousPos)
+    {
+        // Long enough for the inventory to close, see PositionHero()
+        float endTime = Time.realtimeSinceStartup + 0.5f;
+
+        do
+        {
+            // Where Hornet really is only shows once physics has run
+            yield return new WaitForFixedUpdate();
+
+            // Another load has begun
+            if (latestLoad != this) yield break;
+
+            Vector2 heroPos = HeroController.instance.GetComponent<Rigidbody2D>().position;
+            if (Vector2.Distance(heroPos, previousPos) < 2f && Vector2.Distance(heroPos, data.savePos) >= 5f)
+            {
+                DebugMod.LogError($"Hornet is at {heroPos} after loading a savestate at {data.savePos}, and was at {previousPos} before");
+
+                PositionHero();
+                HeroController.instance.SetHazardRespawn(data.savePos, HeroController.instance.cState.facingRight);
+                GameManager.instance.cameraCtrl.PositionToHero(false);
+                yield break;
+            }
+        }
+        while (Time.realtimeSinceStartup < endTime);
     }
 
     private static void RestoreSemiPersistent<TValue, TContainer>(TContainer[] list, SceneData.PersistentItemDataCollection<TValue, TContainer> collection)

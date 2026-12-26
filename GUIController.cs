@@ -1,3 +1,4 @@
+using DebugMod.Fights;
 using DebugMod.Helpers;
 using DebugMod.Hitbox;
 using DebugMod.Interop;
@@ -54,6 +55,7 @@ public class GUIController : MonoBehaviour
     {
         hitboxes.Unload();
         CommandPaletteController.Unload();
+        FightMenu.Unload();
 
         if (_instance)
         {
@@ -123,6 +125,7 @@ public class GUIController : MonoBehaviour
             DontDestroyOnLoad(canvas);
 
             CommandPaletteController.Build();
+            FightMenu.Build();
 
             MainPanel.BuildPanel();
             EnemiesPanel.BuildPanel();

@@ -127,6 +127,8 @@ public static partial class BasePatches
     {
         if (entryPointName == "dreamGate" && !__instance.RespawningHero)
         {
+            // She can still be where she was in the previous scene
+            SaveState.loadingSavestate?.PositionHero();
             __result = HeroController.instance.gameObject.transform.position;
             return false;
         }

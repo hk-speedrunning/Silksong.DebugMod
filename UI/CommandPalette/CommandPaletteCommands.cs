@@ -1,3 +1,4 @@
+using DebugMod.Fights;
 using DebugMod.Helpers;
 using DebugMod.SaveStates;
 using System;
@@ -22,6 +23,8 @@ public static class CommandPaletteCommands
             );
         }
 
+        registry.RegisterSubmenu(() => Localization.Get("FIGHTS_CHOOSEBOSS"), () => Fights(BossFightList.All));
+        registry.RegisterSubmenu(() => Localization.Get("FIGHTS_CHOOSEARENA"), () => Fights(ArenaFightList.All));
         registry.RegisterSubmenu(() => Localization.Get("COMMANDPALETTE_SAVESTATE_FILES"), FileSavestates);
         registry.RegisterSubmenu(() => Localization.Get("COMMANDPALETTE_WARP"), TeleportPoints);
     }
@@ -95,6 +98,13 @@ public static class CommandPaletteCommands
             EntryGateName = gate,
         });
     }
+
+    #endregion
+
+    #region Fights
+
+    private static IEnumerable<CommandPaletteItem> Fights(IEnumerable<Fight> fights) =>
+        fights.Select(fight => new CommandPaletteItem.ActionItem(fight.Name, () => FightManager.Start(fight)));
 
     #endregion
 
