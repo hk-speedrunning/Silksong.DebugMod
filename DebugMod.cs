@@ -384,12 +384,12 @@ public partial class DebugMod : BaseUnityPlugin
     [PublicAPI]
     public static void AddCustomCrest(string crestName, Sprite icon)
     {
-        if (MainPanel.CustomCrests.Exists(crest => crest.name == crestName))
-        {
-            return;
-        }
-
-        MainPanel.CustomCrests.Add((crestName, icon));
+    if (!MainPanel.CustomCrests.TryAdd(crestName, icon))
+    {
+        MainPanel.CustomCrests[crestName] = icon; // Crest already exists; overwrite with warning
+        DebugMod.LogWarn($"Overwrote custom crest {crestName}; check AddCustomCrest is only called once.");
+        
+    }
 
         if (MainPanel.Instance != null)
         {
