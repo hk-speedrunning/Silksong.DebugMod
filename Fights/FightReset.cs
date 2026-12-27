@@ -1,5 +1,8 @@
+using GlobalEnums;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 
 namespace DebugMod.Fights;
 
@@ -32,10 +35,16 @@ internal static class FightReset
     {
         Try(ResetUnsavedFields);
         Try(DropQueuedSaves);
+        Try(RecycleObjects);
         Try(StopDamageOverTime);
+        Try(StopSilkAcid);
+        Try(LeaveMaggotWater);
+        Try(EndTimedStatuses);
         Try(ResetSalt);
         Try(ResetLavaBell);
         Try(ResetDeepPearl);
+        Try(ResetLuckyDice);
+        Try(ResetTauntEffects);
         Try(ShowHud);
         Try(FinalBosses.CleanUp);
     }
@@ -97,10 +106,53 @@ internal static class FightReset
         GameManager.instance.isAutoSaveQueued = false;
     }
 
+    // Everything from the object pool, such as projectiles, summons and effects. They are not part of the scene, and only
+    // some of them disappear when it changes. Cogflies would even be replaced with lifeless copies in the new arena.
+    // Messages and the HUD use the same pool, but are on the UI layer
+    private static void RecycleObjects()
+    {
+        // She would be disabled together with a platform she stands on
+        HeroController.instance.SetHeroParent(null);
+
+        foreach (GameObject obj in ObjectPool.instance.spawnedObjects.Keys.ToArray())
+        {
+            if (obj && !obj.transform.parent && obj.layer != (int)PhysLayers.UI)
+            {
+                ObjectPool.Recycle(obj);
+            }
+        }
+    }
+
     // Acid keeps hurting Hornet for a while after the hit
     private static void StopDamageOverTime()
     {
         HeroController.instance.tagDamageTaker.ClearTagDamage();
+    }
+
+    // Acid and void also keep taking silk after the hit. These effects are attached to Hornet, so loading does not end them
+    private static void StopSilkAcid()
+    {
+        foreach (SilkAcidRegion region in HeroController.instance.GetComponentsInChildren<SilkAcidRegion>())
+        {
+            region.gameObject.SetActive(false);
+        }
+    }
+
+    // The water only undoes this when Hornet gets out of it, not when it is unloaded
+    private static void LeaveMaggotWater()
+    {
+        StatusVignette.RemoveStatus(StatusVignette.StatusTypes.InMaggotRegion);
+        SilkSpool.Instance.RemoveUsing(SilkSpool.SilkUsingFlags.Maggot);
+    }
+
+    // Ink on the screen and burns
+    private static void EndTimedStatuses()
+    {
+        foreach (StatusVignette.TempStatusTypes status in Enum.GetValues(typeof(StatusVignette.TempStatusTypes)))
+        {
+            // Skips the rest of the time, the same way binding removes ink
+            StatusVignette.AddTempStatusTimeOffset(status, 1000f);
+        }
     }
 
     // Otherwise only goes down when landing or walking
@@ -120,6 +172,18 @@ internal static class FightReset
         // Prevents the effect of a recharged pearl, which would be seen at the start of the next fight
         HeroController.instance.DeepPearlRechargeHitsLeft = 0;
         HeroController.instance.ResetDeepPearl();
+    }
+
+    // Every hit without a shield makes the next one more likely
+    private static void ResetLuckyDice()
+    {
+        HeroController.instance.luckyDiceShieldedHits = 0;
+    }
+
+    // The damage bonus after a taunt
+    private static void ResetTauntEffects()
+    {
+        HeroController.instance.ResetTauntEffects();
     }
 
     // Some bosses hide it when they die. Does not show a HUD which was hidden with the keybind,

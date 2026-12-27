@@ -162,6 +162,24 @@ public partial class DebugMod : BaseUnityPlugin
             LogError($"The game can be paused in the fight menu: {e}");
         }
 
+        try
+        {
+            harmony.PatchAll(typeof(JournalPatches));
+        }
+        catch (Exception e)
+        {
+            LogError($"Kills during fights are added to the journal: {e}");
+        }
+
+        try
+        {
+            harmony.PatchAll(typeof(FightExitPatches));
+        }
+        catch (Exception e)
+        {
+            LogError($"The arena can be left during fights: {e}");
+        }
+
         SceneManager.activeSceneChanged += LevelActivated;
 
         if (modsFinishedLoading)

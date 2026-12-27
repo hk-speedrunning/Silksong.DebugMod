@@ -40,7 +40,8 @@ This is a _non-exhaustive_ list!
   - With `Menu After Fights` turned on, a menu lets you restart, pick another boss or arena, or return instead, also with a controller.
   - Every start and restart begins with the state from before the first fight, so everything you change in between is gone, including your loadout.
   - However many fights you pick in a row, returning once brings back the state from before the first one.
-  - Achievements can't be unlocked from the start of the first fight until you return.
+  - Achievements can't be unlocked and kills don't count for the Hunter's Journal from the start of the first fight until you return.
+  - The exits of the room stay closed during a fight. Use `Return from Fight` to leave.
   - **_Warning: Quitting, resting at a bench or dying outside of the arena before you return, as well as winning certain fights, writes the fight's state to your savefile, including the changed act & Steel Soul being turned off! To restore it, use `Return from Fight`, then save at a bench or quit through the menu. Once you have quit during a fight, it is too late for that._**
 - ### Gameplay:
   - Infinite health/silk, Invincibility, noclip & others.

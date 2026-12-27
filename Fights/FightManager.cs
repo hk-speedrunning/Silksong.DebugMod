@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace DebugMod.Fights;
 
@@ -23,6 +24,9 @@ public static class FightManager
 
     /// <summary>Whether the player is in the arena of the current fight</summary>
     public static bool InArena => Current != null && DebugMod.GetSceneName() == Current.Scene;
+
+    /// <summary>Whether the player has to stay in the arena. The place they return to can be in the same room</summary>
+    internal static bool ExitsClosed => InArena && latestLoad != session.ReturnState;
 
     private static FightSession session;
     private static SaveState latestLoad;
@@ -398,7 +402,11 @@ public static class FightManager
         bool isNewFight = state == session.FightState;
         if (isNewFight) RefillHero();
 
-        if (InArena) FightVictoryWatcher.Start(Current, OnVictory);
+        if (InArena)
+        {
+            ApplyHazardRespawnTriggers();
+            FightVictoryWatcher.Start(Current, OnVictory);
+        }
 
         if (!isNewFight) yield break;
 
@@ -410,6 +418,23 @@ public static class FightManager
             while (routine != null && routine.MoveNext())
             {
                 yield return routine.Current;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Hornet respawns where the savestate put her after falling into a hazard, even if the room has a better place for that.
+    /// Fourth Chorus destroys the platform at the start of the fight, and she would fall into the lava again.
+    /// </summary>
+    private static void ApplyHazardRespawnTriggers()
+    {
+        Vector2 heroPos = HeroController.instance.transform.position;
+
+        foreach (HazardRespawnTrigger trigger in Object.FindObjectsByType<HazardRespawnTrigger>(FindObjectsSortMode.None))
+        {
+            if (trigger.respawnMarker && trigger.TryGetComponent(out Collider2D collider) && collider.OverlapPoint(heroPos))
+            {
+                PlayerData.instance.SetHazardRespawn(trigger.respawnMarker);
             }
         }
     }
