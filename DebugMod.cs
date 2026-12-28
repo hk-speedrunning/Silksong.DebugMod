@@ -82,6 +82,11 @@ public partial class DebugMod : BaseUnityPlugin
 
     public static bool Invincible => playerInvincible || noclip && settings.NoclipGivesInvincibility;
 
+    /// <summary>
+    /// Custom crests added by other mods (crest name to tile icon), shown after the base game crests. See AddCustomCrest.
+    /// </summary>
+    internal readonly Dictionary<string, Sprite> CustomCrests = new();
+
     public static readonly Dictionary<string, BindAction> bindActions = new();
     internal static readonly Dictionary<MethodInfo, BindAction> bindsByMethod = new();
     public static event Action<string, Binding?> bindUpdated;
@@ -373,6 +378,41 @@ public partial class DebugMod : BaseUnityPlugin
         BindAction action = new(name, category, allowLock, method);
         bindActions.Add(action.Name, action);
         bindsByMethod.Add(method.Method, action);
+    }
+
+    /// <summary>
+    /// Adds a custom crest to the Crests section of the main panel, with a tile that unlocks and locks it like base game crests. 
+    /// Custom crests appear after the base game crests, before the Vesticrest, in the order they're added.
+    /// </summary>
+    /// <param name="crestName">The crest's name, as used by ToolItemManager.GetCrestByName</param>
+    /// <param name="icon">The image shown on the tile</param>
+    [PublicAPI]
+    public static void AddCustomCrest(string crestName, Sprite icon)
+    {
+        if (!instance.CustomCrests.TryAdd(crestName, icon))
+        {
+            instance.CustomCrests[crestName] = icon; // Crest already exists; overwrite with warning
+            DebugMod.LogWarn($"Overwrote custom crest {crestName}; check AddCustomCrest is only called once.");
+        }
+
+        if (MainPanel.Instance != null)
+        {
+            LogDebug($"Custom crest {crestName} was added after the menus were built, rebuilding them. Add it earlier (e.g. in Awake) to avoid this");
+            GUIController.Instance.BuildMenus();
+        }
+    }
+
+    /// <summary>
+    /// Adds a custom crest to the Crests section of the main panel, with a tile that unlocks and locks it like base game crests. 
+    /// Custom crests appear after the base game crests, before the Vesticrest, in the order they're added.
+    /// </summary>
+    /// <param name="crestName">The crest's name, as used by ToolItemManager.GetCrestByName</param>
+    /// <param name="icon">The image shown on the tile; this is automatically converted to a Sprite.</param>
+    [PublicAPI]
+    public static void AddCustomCrest(string crestName, Texture2D tex)
+    {
+        var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.zero);
+        AddCustomCrest(crestName, sprite);
     }
 
     [PublicAPI]
