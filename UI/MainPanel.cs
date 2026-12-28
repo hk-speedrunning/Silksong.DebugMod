@@ -56,11 +56,6 @@ public class MainPanel : CanvasPanel
     private readonly List<CanvasPanel> tabs = [];
     private readonly List<CanvasButton> tabButtons = [];
 
-    /// <summary>
-    /// Custom crests added by other mods, shown after the base game crests. See DebugMod.AddCustomCrest.
-    /// </summary>
-    internal static readonly List<(string name, Sprite icon)> CustomCrests = [];
-
     // Convenience fields for building
     private PanelBuilder currentTab;
     private CanvasPanel currentRow;
@@ -429,10 +424,10 @@ public class MainPanel : CanvasPanel
             BindableFunctions.ToggleCursed);
         AppendToggleControl("CRESTS_TOGGLECLOAKLESS", () => Gameplay.CloaklessCrest.IsEquipped,
             BindableFunctions.ToggleCloakless);
-
+        
         // Crest tiles fill rows from the top, in order: base game crests, custom crests, then the Vesticrest.
         // Without custom crests, the first row holds 4 so the base game crests sit in rows of 4 and 5
-        int crestRowWidth = VersionHelper.SeaOfSorrow || CustomCrests.Count > 0 ? 5 : 4;
+        int crestRowWidth = VersionHelper.SeaOfSorrow || DebugMod.instance.CustomCrests.Count > 0 ? 5 : 4;
 
         List<string> hunterTiers = ["Hunter", "Hunter_v2", "Hunter_v3"];
         ToolCrest hunterCrest = ToolItemManager.GetCrestByName(hunterTiers[0]);
@@ -492,7 +487,7 @@ public class MainPanel : CanvasPanel
                 }
             },
             includeLabel: false,
-            defaultRowWidth: CustomCrests.Count > 0 ? crestRowWidth : 4
+            defaultRowWidth: DebugMod.instance.CustomCrests.Count > 0 ? crestRowWidth : 4
         );
 
         List<(string, string)> regularCrests =
@@ -523,7 +518,7 @@ public class MainPanel : CanvasPanel
         if (VersionHelper.SeaOfSorrow)
         {
             List<string> seafarerTiers = ["Seafarer", "Seafarer_v2"];
-            
+
             CanvasPanel seafarerTile = null;
             seafarerTile = AppendLabeledTile("CRESTS_SEAFARER", () =>
                 {
@@ -536,7 +531,7 @@ public class MainPanel : CanvasPanel
                             return true;
                         }
                     }
-                    
+
                     seafarerTile.Get<CanvasImage>("Icon").SetImage(UICommon.images["Crest_Seafarer"]);
                     return false;
                 },
@@ -548,7 +543,8 @@ public class MainPanel : CanvasPanel
                     if (!crest1.IsUnlocked)
                     {
                         ToggleCrest(crest1);
-                    } else if (!crest2.IsUnlocked)
+                    }
+                    else if (!crest2.IsUnlocked)
                     {
                         ToggleCrest(crest2);
                         if (PlayerData.instance.CurrentCrestID.StartsWith("Seafarer"))
@@ -567,7 +563,7 @@ public class MainPanel : CanvasPanel
                 );
         }
 
-        foreach ((string name, Sprite icon) in CustomCrests)
+        foreach ((string name, Sprite icon) in DebugMod.instance.CustomCrests)
         {
             // Looked up when used, in case the mod adds its crest to the game after this panel is built
             CanvasPanel tile = AppendLabeledTile(
@@ -588,10 +584,7 @@ public class MainPanel : CanvasPanel
                 defaultRowWidth: crestRowWidth
             );
 
-            if (icon)
-            {
-                tile.Get<CanvasImage>("Icon").SetImage(icon);
-            }
+            tile.Get<CanvasImage>("Icon").SetImage(icon);
         }
 
         CanvasPanel vesticrestTile = null;
@@ -820,9 +813,9 @@ public class MainPanel : CanvasPanel
                 () => PlayerData.instance.HasLocketLure = !PlayerData.instance.HasLocketLure,
                 image: "Tool_LifebloodLure", includeLabel: false, defaultRowWidth: 6
             );
-            
+
         }
-        
+
 
         AppendSectionHeader("CATEGORY_ITEMS");
 
@@ -1022,24 +1015,24 @@ public class MainPanel : CanvasPanel
             AppendToggleControl("WORLD_SEA_SUBSWIMMER", () => PlayerData.instance.UnlockedBaySubmersible,
                 () => PlayerData.instance.UnlockedBaySubmersible = !PlayerData.instance.UnlockedBaySubmersible);
             AppendRow(1, 1);
-            AppendToggleControl("WORLD_SEA_SHARPSHOALREEF", () => PlayerData.instance.DiscoveredLocation_Reef, 
+            AppendToggleControl("WORLD_SEA_SHARPSHOALREEF", () => PlayerData.instance.DiscoveredLocation_Reef,
                 () => PlayerData.instance.DiscoveredLocation_Reef = !PlayerData.instance.DiscoveredLocation_Reef);
-            AppendToggleControl("WORLD_SEA_GAMORGA", () => PlayerData.instance.DiscoveredLocation_Blue, 
+            AppendToggleControl("WORLD_SEA_GAMORGA", () => PlayerData.instance.DiscoveredLocation_Blue,
                 () => PlayerData.instance.DiscoveredLocation_Blue = !PlayerData.instance.DiscoveredLocation_Blue);
             AppendRow(1, 1);
-            AppendToggleControl("WORLD_SEA_REELERSRAFT", () => PlayerData.instance.DiscoveredLocation_Raft, 
+            AppendToggleControl("WORLD_SEA_REELERSRAFT", () => PlayerData.instance.DiscoveredLocation_Raft,
                 () => PlayerData.instance.DiscoveredLocation_Raft = !PlayerData.instance.DiscoveredLocation_Raft);
-            AppendToggleControl("WORLD_SEA_SCOURERSFORT", () => PlayerData.instance.DiscoveredLocation_Fort, 
+            AppendToggleControl("WORLD_SEA_SCOURERSFORT", () => PlayerData.instance.DiscoveredLocation_Fort,
                 () => PlayerData.instance.DiscoveredLocation_Fort = !PlayerData.instance.DiscoveredLocation_Fort);
             AppendRow(1, 1);
-            AppendToggleControl("WORLD_SEA_SALTBREAKMANOR", () => PlayerData.instance.DiscoveredLocation_Mansion, 
+            AppendToggleControl("WORLD_SEA_SALTBREAKMANOR", () => PlayerData.instance.DiscoveredLocation_Mansion,
                 () => PlayerData.instance.DiscoveredLocation_Mansion = !PlayerData.instance.DiscoveredLocation_Mansion);
-            AppendToggleControl("WORLD_SEA_DROWNEDDEPTHS", () => PlayerData.instance.DiscoveredLocation_DeepCave, 
+            AppendToggleControl("WORLD_SEA_DROWNEDDEPTHS", () => PlayerData.instance.DiscoveredLocation_DeepCave,
                 () => PlayerData.instance.DiscoveredLocation_DeepCave = !PlayerData.instance.DiscoveredLocation_DeepCave);
             AppendRow(1, 1);
-            AppendToggleControl("WORLD_SEA_PILLARS", () => PlayerData.instance.DiscoveredLocation_Pillars, 
+            AppendToggleControl("WORLD_SEA_PILLARS", () => PlayerData.instance.DiscoveredLocation_Pillars,
                 () => PlayerData.instance.DiscoveredLocation_Pillars = !PlayerData.instance.DiscoveredLocation_Pillars);
-            AppendToggleControl("WORLD_SEA_HATCHERYROCK", () => PlayerData.instance.DiscoveredLocation_Armada, 
+            AppendToggleControl("WORLD_SEA_HATCHERYROCK", () => PlayerData.instance.DiscoveredLocation_Armada,
                 () => PlayerData.instance.DiscoveredLocation_Armada = !PlayerData.instance.DiscoveredLocation_Armada);
         }
 
@@ -1176,7 +1169,7 @@ public class MainPanel : CanvasPanel
     private static void OpenFolder(string path)
     {
         path = Path.GetFullPath(path); // Make slashes consistent
-        
+
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
             ProcessStartInfo info = new("xdg-open");
@@ -1330,7 +1323,7 @@ public class MainPanel : CanvasPanel
     private CanvasText AppendSubheading(string name)
     {
         currentTab.AppendPadding(UICommon.ScaleHeight(2));
-        
+
         CanvasText text = currentTab.AppendFixed(new CanvasText(name), SubheaderFontSize);
         text.Text = Localization.Get(name);
         text.Font = UICommon.trajanBold;
