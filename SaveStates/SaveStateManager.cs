@@ -13,6 +13,7 @@ namespace DebugMod.SaveStates;
 public static class SaveStateManager
 {
     public const int STATES_PER_PAGE = 10;
+    public const int INITIAL_PAGE_COUNT = 10;
 
     private static readonly string pageDirectoryPattern = @"^(\d+)$";
     private static readonly string savestateFilePattern = @"^savestate(\d)\.json$";
@@ -337,7 +338,10 @@ public static class SaveStateManager
 
         if (fileStates.Count == 0)
         {
-            AddPage(0);
+            for (int i = 0; i < INITIAL_PAGE_COUNT; i++)
+            {
+                AddPage(i);
+            }
         }
     }
 
