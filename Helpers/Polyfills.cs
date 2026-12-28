@@ -88,7 +88,7 @@ internal static class Polyfills
         public string SafeSceneName => (string)mapCacheSceneNameField.GetValue(mapCache);
     }
 
-    private static readonly FieldInfo pauseCapturedHeroBodyField = typeof(GameManager).GetField(nameof(GameManager.pauseCapturedHeroBody), BindingFlags.NonPublic);
+    private static readonly FieldInfo pauseCapturedHeroBodyField = typeof(GameManager).GetField(nameof(GameManager.pauseCapturedHeroBody), BindingFlags.NonPublic | BindingFlags.Instance);
     extension(GameManager gm)
     {
         /// <summary>
