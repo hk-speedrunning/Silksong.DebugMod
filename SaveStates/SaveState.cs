@@ -472,7 +472,7 @@ public class SaveState
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(data.savedPd), PlayerData.instance);
         PlayerData.instance.ResetCutsceneBools(); // These fields are NonSerialized so aren't overwritten
 
-        if (data.toolAmountsOverride?.Count > 0) 
+        if (data.toolAmountsOverride?.Count > 0)
         {
             PlayerData.instance.toolAmountsOverride = [];
             foreach (string item in data.toolAmountsOverride)
@@ -615,6 +615,7 @@ public class SaveState
         //pause fixes from homothety
         if (GameManager.instance.isPaused)
         {
+            GameManager.instance.SafePauseCapturedHero = false;
             GameManager.instance.FadeSceneIn();
             GameManager.instance.isPaused = false;
             GameCameras.instance.ResumeCameraShake();
