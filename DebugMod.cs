@@ -50,6 +50,7 @@ public partial class DebugMod : BaseUnityPlugin
 
     public static Settings settings { get; set; } = new();
     private static bool settingsLoaded;
+    private static bool settingsBatchActive;
     internal static bool modsFinishedLoading;
 
     public static readonly CommandPaletteRegistry CommandPaletteRegistry = new();
@@ -230,9 +231,17 @@ public partial class DebugMod : BaseUnityPlugin
         }
     }
 
+    internal static void SaveSettingsBatch(Action changes)
+    {
+        settingsBatchActive = true;
+        changes();
+        settingsBatchActive = false;
+        SaveSettings();
+    }
+
     internal static void SaveSettings()
     {
-        if (!settingsLoaded)
+        if (!settingsLoaded || settingsBatchActive)
         {
             return;
         }

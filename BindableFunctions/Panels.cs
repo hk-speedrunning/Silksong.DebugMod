@@ -20,11 +20,14 @@ public static partial class BindableFunctions
             DebugMod.settings.SaveStatePanelVisible
             );
 
-        DebugMod.settings.InfoPanelVisible = active;
-        DebugMod.settings.MainPanelVisible = active;
-        DebugMod.settings.EnemiesPanelVisible = active;
-        DebugMod.settings.ConsoleVisible = active;
-        DebugMod.settings.SaveStatePanelVisible = active;
+        DebugMod.SaveSettingsBatch(() =>
+        {
+            DebugMod.settings.InfoPanelVisible = active;
+            DebugMod.settings.MainPanelVisible = active;
+            DebugMod.settings.EnemiesPanelVisible = active;
+            DebugMod.settings.ConsoleVisible = active;
+            DebugMod.settings.SaveStatePanelVisible = active;
+        });
     }
 
     [BindableMethod(name = "MODUI_TOGGLEMAINPANEL", category = "CATEGORY_MODUI")]
