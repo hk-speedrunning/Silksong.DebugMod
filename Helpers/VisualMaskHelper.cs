@@ -127,12 +127,11 @@ public static class VisualMaskHelper
             if (go.name.Contains("haze")) return true;
             if (go.name.StartsWith("msk_")) return true;
             if (go.name == "Mask") return true;
-            //if (go.name.Contains("SceneBorder")) return true; <-- does this count as a visual mask?
+            //if (go.name.Contains("SceneBorder")) return true; <-- does this count as a visual mask? TODO
 
             return false;
         }
 
-        float knightZ = HeroController.instance.transform.position.z;
         foreach (GameObject go in gos)
         {
             if (IsMask(go))

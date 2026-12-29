@@ -55,11 +55,6 @@ internal static class Utils
         return go.GetComponents<PlayMakerFSM>()?.FirstOrDefault(fsm => fsm.FsmTemplate && fsm.FsmTemplate.name == name);
     }
 
-    internal static PlayMakerFSM? GetNamedFsm(this GameObject go, string name)
-    {
-        return go.GetComponents<PlayMakerFSM>()?.FirstOrDefault(fsm => fsm.FsmTemplate && fsm.FsmTemplate.name == name);
-    }
-
     internal static T? GetFirstActionOrDefault<T>(this FsmState state) where T : FsmStateAction
     {
         return state.Actions.FirstOrDefault(act => act is T) as T;

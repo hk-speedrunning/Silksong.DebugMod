@@ -20,9 +20,11 @@ public static class HudHelper
             }
         }
 
-        health.LocateMyFSM("Low Health FX").FsmVariables.FindFsmGameObject("Health 1").Value.transform.localPosition =
-            health.LocateMyFSM("Low Health FX").FsmVariables.FindFsmVector3("H1 Initial Pos").Value;
-        health.LocateMyFSM("Low Health FX").SetState("Check Health");
+        var lowHealthFsm = health.LocateMyFSM("Low Health FX");
+
+        lowHealthFsm.FsmVariables.FindFsmGameObject("Health 1").Value.transform.localPosition =
+            lowHealthFsm.FsmVariables.FindFsmVector3("H1 Initial Pos").Value;
+        lowHealthFsm.SetState("Check Health");
 
         foreach (PlayMakerFSM fsm in health.GetComponentsInChildren<PlayMakerFSM>())
         {
