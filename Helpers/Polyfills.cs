@@ -96,8 +96,7 @@ internal static class Polyfills
         /// </summary>
         public bool SafePauseCapturedHero
         {
-            get => (bool)pauseCapturedHeroBodyField.GetValue(gm);
-            set => pauseCapturedHeroBodyField.SetValue(gm, false);
+            set => pauseCapturedHeroBodyField?.SetValue(gm, false);
         }
     }
 }

@@ -22,18 +22,18 @@ public static partial class BasePatches
 
         if (!rosaryRocksTroll.HasValue)
         {
-            float chance = 1f / 200f;
-
             try
             {
                 string username = SteamFriends.GetPersonaName();
                 if (username == "Jamie<3")
                 {
-                    chance = 1f / 10f;
+                    rosaryRocksTroll = true;
+                    return rosaryRocksTroll.Value;
                 }
             }
             catch { }
 
+            float chance = 1f / 50f;
             rosaryRocksTroll = Random.value < chance;
 
             if (rosaryRocksTroll.Value)
