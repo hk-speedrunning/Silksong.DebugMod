@@ -11,7 +11,7 @@ public static partial class BindableFunctions
     [BindableMethod(name = "VISUAL_TOGGLEHITBOXES", category = "CATEGORY_VISUAL")]
     public static void ShowHitboxes()
     {
-        if (++DebugMod.settings.ShowHitBoxes > 2) DebugMod.settings.ShowHitBoxes = 0;
+        DebugMod.settings.ShowHitBoxes = (DebugMod.settings.ShowHitBoxes + 1) % 3;
 
         switch (DebugMod.settings.ShowHitBoxes)
         {
