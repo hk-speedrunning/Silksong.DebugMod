@@ -63,6 +63,7 @@ public sealed class CommandPaletteController : MonoBehaviour
         if (_instance == null) return;
         if (IsOpen) _instance.Close();
         _instance.panel?.Destroy();
+        Destroy(_instance);
         _instance = null;
     }
 
